@@ -1,0 +1,16 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { env } from './config/env';
+
+async function bootstrap() {
+    const app = await NestFactory.create(AppModule);
+    app.enableCors({
+        origin: 'http://localhost:3000',
+    });
+    await app.listen(env.PORT, () => {
+        console.log(`🚀 Сервер на порту ${env.PORT} | режим: ${env.NODE_ENV}`);
+    });
+}
+
+bootstrap();
