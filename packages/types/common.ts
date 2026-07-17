@@ -5,13 +5,12 @@ export interface IPaginatedResponse<T> {
     pageSize: number;
 }
 
-export interface IApiResponse<T> {
-    success: boolean;
+export interface SuccessResponse<T> {
+    success: true;
     data: T;
-    message?: string;
 }
 
-export interface IApiError {
+export interface ErrorResponse {
     success: false;
     error: string;
 }

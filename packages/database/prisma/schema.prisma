@@ -7,32 +7,61 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  role      Role     @default(CUSTOMER)
-  createdAt DateTime @default(now())
-  wishlist  WishlistItem[]
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+
+  @@map("users")
 }
 
-model Product {
-  id          String   @id @default(uuid())
-  title       String
-  price       Float
+model Project {
+  id          String   @id @default(cuid())
+  githubId    Int      @unique @map("github_id")
+  name        String
+  githubUrl   String   @map("github_url")
   description String?
-  createdAt   DateTime @default(now())
-  wishlist    WishlistItem[]
+  customDesc  String?  @map("custom_desc")
+  language    String?
+  stars       Int      @default(0)
+  frontendPct Int      @default(0) @map("frontend_pct")
+  backendPct  Int      @default(0) @map("backend_pct")
+  complexity  Int      @default(0)
+  coverImage  String?  @map("cover_image")
+  tags        String[]
+  featured    Boolean  @default(false)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("projects")
 }
 
-model WishlistItem {
-  id        String  @id @default(uuid())
-  userId    String
-  productId String
-  user      User    @relation(fields: [userId], references: [id])
-  product   Product @relation(fields: [productId], references: [id])
+model Skill {
+  id       String  @id @default(cuid())
+  name     String
+  level    Int // 1-4, відповідає рівню в 3D-сцені
+  category String // frontend / backend / db / tools
+  icon     String?
+  order    Int     @default(0)
+
+  @@map("skills")
 }
 
-enum Role {
-  ADMIN
-  CUSTOMER
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
+model Profile {
+  id       String  @id @default(cuid())
+  fullName String  @map("full_name")
+  bio      String
+  photoUrl String? @map("photo_url")
+  socials  Json?
+
+  @@map("profiles")
 }

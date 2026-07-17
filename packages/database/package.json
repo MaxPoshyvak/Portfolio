@@ -7,12 +7,15 @@
     "scripts": {
         "dev": "bun run build",
         "generate": "bunx prisma generate",
+        "migrate": "bunx prisma migrate dev --name",
         "build": "bunx prisma generate && bunx tsc -p tsconfig.json"
     },
     "dependencies": {
+        "@prisma/adapter-pg": "latest",
         "@prisma/client": "latest",
         "@prisma/client-runtime-utils": "latest",
-        "@prisma/adapter-pg": "latest",
+        "@types/node": "^26.1.1",
+        "dotenv": "^17.4.2",
         "pg": "latest"
     },
     "devDependencies": {

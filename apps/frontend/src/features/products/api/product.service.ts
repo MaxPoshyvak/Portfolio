@@ -3,7 +3,7 @@ import { ProductResponseDTO, CreateProductDTO } from '@my-app/types';
 
 export class ProductService {
     static async getAll(): Promise<ProductResponseDTO[]> {
-        return apiClient<ProductResponseDTO[]>('/products');
+        return apiClient<ProductResponseDTO[]>('/wishlist');
     }
 
     static async getById(id: string): Promise<ProductResponseDTO> {

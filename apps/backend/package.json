@@ -11,12 +11,13 @@
         "lint": "eslint ."
     },
     "dependencies": {
+        "@my-app/database": "*",
+        "@my-app/types": "*",
         "@nestjs/common": "latest",
         "@nestjs/core": "latest",
-        "@nestjs/platform-express": "latest",
-        "@my-app/types": "*",
         "@nestjs/mapped-types": "*",
-        "@my-app/database": "*",
+        "@nestjs/platform-express": "latest",
+        "@prisma/adapter-pg": "^7.8.0",
         "reflect-metadata": "latest",
         "rxjs": "latest"
     },
