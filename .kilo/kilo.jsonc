@@ -1,0 +1,6 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "commit_message": {
+    "prompt": "**CONVENTIONAL COMMITS:**\nStrictly use format: `<type>(<scope>): <subject>`\n\n**TYPES:**\n- `feat`: New feature\n- `fix`: Bug fix\n- `refactor`: Restructuring code, no feature/fix\n- `style`: Formatting (spaces, commas, etc.)\n- `perf`: Performance improvements\n- `docs`: Documentation only\n- `chore`: Config, build, or dependencies updates\n- `test`: Adding or updating tests\n\n**SUBJECT RULES:**\n1. English only.\n2. Imperative mood, lowercase (e.g., \"add\", \"fix\", not \"added\").\n3. No trailing period.\n4. Max 50-72 characters.\n\n**EXAMPLES:**\n- feat(ui): add glassmorphism styling\n- fix(api): resolve csp headers issue\n- chore(deps): replace npm with bun package manager\n\nAuto-detect `type` and `scope` based on the provided code context."
+  }
+}

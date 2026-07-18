@@ -8,6 +8,9 @@
         "build": "bunx tsc -p tsconfig.json",
         "dev": "bun run build"
     },
+    "dependencies": {
+        "@my-app/database": "workspace:*"
+    },
     "devDependencies": {
         "typescript": "^6.0.0"
     }

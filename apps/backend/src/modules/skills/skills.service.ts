@@ -1,16 +1,43 @@
 import { Injectable } from '@nestjs/common';
-import { CreateSkillDto } from './dto/create-skill.dto';
-import { UpdateSkillDto } from './dto/update-skill.dto';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
-import { ErrorResponse, getErrorMessage, SuccessResponse } from '@my-app/types';
+import { CreateSkillDTO, ErrorResponse, getErrorMessage, SuccessResponse, UpdateSkillDTO } from '@my-app/types';
 import { Skill } from '@my-app/database';
 
 @Injectable()
 export class SkillsService {
     constructor(private readonly prisma: PrismaService) {}
 
-    create(createSkillDto: CreateSkillDto) {
-        return 'This action adds a new skill';
+    async create(createSkillDto: CreateSkillDTO): Promise<SuccessResponse<Skill> | ErrorResponse> {
+        const { name, level, category, icon, order } = createSkillDto;
+        if (!name || !level || !category) {
+            return {
+                success: false,
+                error: 'Missing required fields',
+            };
+        }
+        try {
+            const skill = await this.prisma.skill.create({
+                data: {
+                    name,
+                    level,
+                    category,
+                    icon,
+                    order,
+                },
+            });
+
+            return {
+                success: true,
+                data: skill,
+                message: 'Skill created successfully',
+            };
+        } catch (error) {
+            console.log(error);
+            return {
+                success: false,
+                error: getErrorMessage(error),
+            };
+        }
     }
 
     async findAll(): Promise<SuccessResponse<Skill[]> | ErrorResponse> {
@@ -41,11 +68,63 @@ export class SkillsService {
         return `This action returns a #${id} skill`;
     }
 
-    update(id: number, updateSkillDto: UpdateSkillDto) {
-        return `This action updates a #${id} skill`;
+    async update(id: string, updateSkillDto: UpdateSkillDTO): Promise<SuccessResponse<Skill> | ErrorResponse> {
+        const { name, level, category, icon, order } = updateSkillDto;
+
+        if (!name && !level && !category && !icon && !order) {
+            return {
+                success: false,
+                error: 'No data provided',
+            };
+        }
+
+        try {
+            const skill = await this.prisma.skill.update({
+                where: {
+                    id,
+                },
+                data: {
+                    name,
+                    level,
+                    category,
+                    icon,
+                    order,
+                },
+            });
+
+            return {
+                success: true,
+                data: skill,
+                message: 'Skill updated successfully',
+            };
+        } catch (error) {
+            console.log(error);
+            return {
+                success: false,
+                error: getErrorMessage(error),
+            };
+        }
     }
 
-    remove(id: number) {
-        return `This action removes a #${id} skill`;
+    async remove(id: string): Promise<SuccessResponse<Skill> | ErrorResponse> {
+        try {
+            const skill = await this.prisma.skill.delete({
+                where: {
+                    id,
+                },
+            });
+
+            return {
+                success: true,
+                data: skill,
+                message: 'Skill deleted successfully',
+            };
+        } catch (error) {
+            console.log(error);
+            return {
+                success: false,
+                error: getErrorMessage(error),
+            };
+        }
     }
 }
