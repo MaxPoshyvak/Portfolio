@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { ErrorResponse, SuccessResponse } from '@my-app/types';
 import { Project } from '@my-app/database';
 
 export class ProjectsService {

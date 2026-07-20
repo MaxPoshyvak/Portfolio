@@ -1,5 +1,5 @@
 import { env } from '@/env';
-import { ErrorResponse, SuccessResponse } from '@my-app/types/dist/common';
+import { ErrorResponse, SuccessResponse } from '@my-app/types';
 
 export const apiClient = async <T>(endpoint: string, options: RequestInit = {}): Promise<SuccessResponse<T>> => {
     const headers = {
