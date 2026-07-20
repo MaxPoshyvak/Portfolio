@@ -14,11 +14,11 @@ export default function ProjectsPage() {
     if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
+        <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
             <Header theme={theme} onToggleTheme={toggleTheme} />
             <BackgroundBlobs />
 
-            <main className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-24">
+            <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
                 {/* Heading */}
                 <div className="text-center mb-16">
                     <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-md mb-6 shadow-sm">

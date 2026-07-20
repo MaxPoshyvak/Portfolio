@@ -25,7 +25,7 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     return (
-        <header className="fixed w-full z-50 top-0 transition-all duration-300 backdrop-blur-sm bg-white/30 dark:bg-slate-950/40 border-b border-slate-200 dark:border-slate-900">
+        <header className="sticky top-0 w-full z-50 transition-all duration-300 backdrop-blur-sm bg-white/30 dark:bg-slate-950/40 border-b border-slate-200 dark:border-slate-900">
             <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
                 <Link href="#" className="text-xl font-bold tracking-tight flex items-center gap-2 group">
                     <div className="w-9 h-9 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-500/20 group-hover:shadow-indigo-500/40 transition-all duration-300">

@@ -25,7 +25,7 @@ export default function PortfolioHero() {
             <Header theme={theme} onToggleTheme={toggleTheme} />
 
             <main
-                className="relative min-h-screen flex items-center justify-center pt-24 pb-20 overflow-hidden"
+                className="relative flex items-center justify-center h-[calc(100dvh-5rem)] overflow-hidden"
                 id="home">
                 <BackgroundBlobs />
 
