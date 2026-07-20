@@ -9,12 +9,15 @@
         "lint": "next lint"
     },
     "dependencies": {
+        "@my-app/database": "*",
+        "@my-app/types": "*",
+        "@tailwindcss/postcss": "^4.3.3",
+        "@tanstack/react-query": "latest",
+        "lucide-react": "^1.25.0",
         "next": "latest",
         "react": "latest",
         "react-dom": "latest",
-        "@tanstack/react-query": "latest",
-        "@my-app/types": "*",
-        "@my-app/database": "*"
+        "tailwindcss": "^4.3.3"
     },
     "devDependencies": {
         "@t3-oss/env-nextjs": "latest",
