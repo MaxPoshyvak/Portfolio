@@ -1,5 +1,15 @@
-import { Skill } from '@my-app/database';
+import { Skill, Profile, ContactMessage, Project } from '@my-app/database';
 
+//skills
 export interface CreateSkillDTO extends Omit<Skill, 'id'> {}
 
 export interface UpdateSkillDTO extends Partial<CreateSkillDTO> {}
+
+//profile
+export interface UpdateProfileDTO extends Partial<Omit<Profile, 'id'>> {}
+
+//contact
+export interface ContactDTO extends Omit<ContactMessage, 'id | createdAt'> {}
+
+//projects
+export interface UpdateProjectDTO extends Omit<Project, 'id | createdAt | updatedAt'> {}
