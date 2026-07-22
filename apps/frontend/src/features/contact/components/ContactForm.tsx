@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useSendContact } from '../hooks/useContact';
 import SocialLinks from '@/components/ui/SocialLinks';
+import { ContactDTO } from '@my-app/types';
 
 export default function ContactForm() {
     const { mutate, isPending } = useSendContact();
 
-    const [form, setForm] = useState({ name: '', email: '', message: '' });
+    const [form, setForm] = useState<ContactDTO>({ name: '', email: '', message: '' });
     const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [errorMsg, setErrorMsg] = useState('');
 
@@ -44,9 +45,7 @@ export default function ContactForm() {
         <div className="rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-                        Name
-                    </label>
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Name</label>
                     <input
                         type="text"
                         name="name"
@@ -59,9 +58,7 @@ export default function ContactForm() {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-                        Email
-                    </label>
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Email</label>
                     <input
                         type="email"
                         name="email"
@@ -74,9 +71,7 @@ export default function ContactForm() {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-                        Message
-                    </label>
+                    <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Message</label>
                     <textarea
                         name="message"
                         value={form.message}
@@ -93,9 +88,7 @@ export default function ContactForm() {
                         ✅ Message sent successfully! I'll get back to you soon.
                     </p>
                 )}
-                {status === 'error' && (
-                    <p className="text-sm font-medium text-rose-500">❌ {errorMsg}</p>
-                )}
+                {status === 'error' && <p className="text-sm font-medium text-rose-500">❌ {errorMsg}</p>}
 
                 <button
                     type="submit"
@@ -103,11 +96,7 @@ export default function ContactForm() {
                     className="w-full px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-semibold hover:opacity-90 disabled:opacity-60 transition-all duration-300 shadow-[0_0_40px_-10px_rgba(99,102,241,0.4)] flex items-center justify-center gap-2">
                     {isPending ? 'Sending...' : 'Send Message'}
                     {!isPending && (
-                        <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                                 strokeLinecap="round"
                                 strokeLinejoin="round"

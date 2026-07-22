@@ -21,12 +21,10 @@ export default function PortfolioHero() {
     if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+        <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
             <Header theme={theme} onToggleTheme={toggleTheme} />
 
-            <main
-                className="relative flex items-center justify-center h-[calc(100dvh-5rem)] overflow-hidden"
-                id="home">
+            <main className="relative flex items-center justify-center h-[calc(100dvh-5rem)] overflow-hidden" id="home">
                 <BackgroundBlobs />
 
                 <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">

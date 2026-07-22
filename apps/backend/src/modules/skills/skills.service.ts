@@ -8,7 +8,7 @@ export class SkillsService {
     constructor(private readonly prisma: PrismaService) {}
 
     async create(createSkillDto: CreateSkillDTO): Promise<SuccessResponse<Skill> | ErrorResponse> {
-        const { name, level, category, icon, order } = createSkillDto;
+        const { name, level, category, icon, order, year } = createSkillDto;
         if (!name || !level || !category) {
             return {
                 success: false,
@@ -23,6 +23,7 @@ export class SkillsService {
                     category,
                     icon,
                     order,
+                    year,
                 },
             });
 

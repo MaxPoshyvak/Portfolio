@@ -14,7 +14,7 @@ export default function ProjectsPage() {
     if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
+        <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
             <Header theme={theme} onToggleTheme={toggleTheme} />
             <BackgroundBlobs />
 

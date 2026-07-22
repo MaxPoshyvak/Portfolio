@@ -9,7 +9,7 @@ export interface UpdateSkillDTO extends Partial<CreateSkillDTO> {}
 export interface UpdateProfileDTO extends Partial<Omit<Profile, 'id'>> {}
 
 //contact
-export interface ContactDTO extends Omit<ContactMessage, 'id | createdAt'> {}
+export interface ContactDTO extends Omit<ContactMessage, 'id' | 'createdAt'> {}
 
 //projects
-export interface UpdateProjectDTO extends Omit<Project, 'id | createdAt | updatedAt'> {}
+export interface UpdateProjectDTO extends Omit<Project, 'id' | 'createdAt' | 'updatedAt'> {}
