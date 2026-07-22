@@ -45,6 +45,7 @@ model Skill {
   id       String  @id @default(cuid())
   name     String
   level    Int // 1-4, відповідає рівню в 3D-сцені
+  year     Int
   category String // frontend / backend / db / tools
   icon     String?
   order    Int     @default(0)

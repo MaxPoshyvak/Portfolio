@@ -1,0 +1,93 @@
+import { GithubIcon } from '@/components/ui/SocialLinks';
+import { getLanguageColor } from './languageColors';
+import SkillMeter from './SkillMeter';
+import { Project } from '@my-app/database';
+import Image from 'next/image';
+
+export default function ProjectCard({ project }: { project: Project }) {
+    const description = project.customDesc ?? project.description ?? 'No description provided.';
+
+    return (
+        <div className="group relative flex flex-col rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+            {/* Cover / gradient header */}
+            <div className="relative h-40 w-full overflow-hidden bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500">
+                {project.coverImage ? (
+                    <Image
+                        src={project.coverImage}
+                        alt={project.name}
+                        width={400}
+                        height={160}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <div className="absolute inset-0 flex items-center justify-center opacity-30">
+                        <span className="text-6xl font-black text-white">{'</>'}</span>
+                    </div>
+                )}
+
+                {project.featured && (
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 text-xs font-semibold text-indigo-600 dark:text-indigo-300 backdrop-blur-sm">
+                        ⭐ Featured
+                    </span>
+                )}
+
+                {project.language && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/40 backdrop-blur-sm text-xs font-medium text-white">
+                        <span
+                            className="w-2.5 h-2.5 rounded-full"
+                            style={{ backgroundColor: getLanguageColor(project.language) }}
+                        />
+                        {project.language}
+                    </span>
+                )}
+            </div>
+
+            {/* Body */}
+            <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{project.name}</h3>
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.401 8.169L12 18.896l-7.335 3.87 1.401-8.169L.132 9.21l8.2-1.192z" />
+                        </svg>
+                        {project.stars}
+                    </span>
+                </div>
+
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed flex-1">
+                    {description}
+                </p>
+
+                {/* Tags */}
+                {project.tags && project.tags.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        {project.tags.map((tag) => (
+                            <span
+                                key={tag}
+                                className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                )}
+
+                {/* Skill meter */}
+                <div className="mt-5">
+                    <SkillMeter frontend={project.frontendPct} backend={project.backendPct} />
+                </div>
+
+                {/* Actions */}
+                <div className="mt-6 flex items-center gap-3">
+                    <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors">
+                        <GithubIcon />
+                        Code
+                    </a>
+                </div>
+            </div>
+        </div>
+    );
+}
