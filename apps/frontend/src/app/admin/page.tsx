@@ -1,12 +1,11 @@
-'use server';
-
 import { checkAdminAction } from '@/features/admin/api/admin.action';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import AdminPanel from '@/features/admin/components/AdminPanel';
 
 export default async function AdminPage() {
-    const cookieStore = cookies();
-    const token = (await cookieStore).get('token')?.value;
+    const cookieStore = await cookies();
+    const token = cookieStore.get('token')?.value;
 
     if (!token) {
         redirect('/');
@@ -18,10 +17,5 @@ export default async function AdminPage() {
         redirect('/login');
     }
 
-    return (
-        <div>
-            <h1>Секретна Адмінка</h1>
-            {/* Твій UI */}
-        </div>
-    );
+    return <AdminPanel />;
 }

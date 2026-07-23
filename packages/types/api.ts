@@ -12,7 +12,7 @@ export interface UpdateProfileDTO extends Partial<Omit<Profile, 'id'>> {}
 export interface ContactDTO extends Omit<ContactMessage, 'id' | 'createdAt'> {}
 
 //projects
-export interface UpdateProjectDTO extends Omit<Project, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface UpdateProjectDTO extends Partial<Omit<Project, 'id' | 'createdAt' | 'updatedAt'>> {}
 
 export interface SyncProjectsResponse {
     created: number;
