@@ -15,8 +15,10 @@ export const apiClient = async <T>(endpoint: string, options: RequestInit = {}):
 
     if (!response.ok) {
         if (response.status === 401) {
-            window.location.href = '/login';
-            return new Promise(() => {});
+            // window.location.href = '/login';
+
+            throw new Error('Unauthorized access. Redirecting to login page...');
+            // return new Promise(() => {});
         }
 
         let errorData: Partial<ErrorResponse> = {};

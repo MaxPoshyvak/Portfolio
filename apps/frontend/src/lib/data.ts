@@ -8,7 +8,7 @@ export const navLinks = [
 export const techStack = ['TypeScript', 'Next.js', 'React', 'Tailwind CSS', 'NestJS', 'PostgreSQL', 'Bun'];
 
 export const socialLinks = {
-    github: 'https://github.com/your-nick',
-    linkedin: 'https://linkedin.com/in/your-nick',
-    email: 'mailto:your@email.com',
+    github: 'https://github.com/MaxPoshyvak',
+    linkedin: 'https://www.linkedin.com/in/max-poshyvak-86971837a',
+    email: 'mailto:max.poshyvak.dev@gmail.com',
 };

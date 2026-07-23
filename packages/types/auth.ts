@@ -10,8 +10,7 @@ export interface RegisterDTO {
 }
 
 export interface AuthResponse {
-    accessToken: string;
-    refreshToken: string;
+    token: string;
 }
 
 export interface JwtPayload {
