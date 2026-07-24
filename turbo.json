@@ -4,18 +4,12 @@
         "dev": {
             "persistent": true,
             "cache": false,
-            "dependsOn": [
-                "^build"
-            ]
+            "dependsOn": ["^build"]
         },
         "build": {
-            "dependsOn": [
-                "^build"
-            ],
-            "outputs": [
-                ".next/**",
-                "dist/**"
-            ]
+            "dependsOn": ["^build"],
+            "outputs": [".next/**", "dist/**"],
+            "env": ["DATABASE_URL", "STRIPE_SECRET_KEY", "NEXT_PUBLIC_API_URL"]
         },
         "lint": {}
     }
