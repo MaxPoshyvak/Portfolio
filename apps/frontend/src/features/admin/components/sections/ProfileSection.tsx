@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import AdminCard from '../ui/AdminCard';
+import { motion } from 'framer-motion';
+import { Save } from 'lucide-react';
+import SectionHeading from '../ui/SectionHeading';
 import { TextField, TextArea } from '../ui/Field';
 import { useGetProfileData } from '@/features/hero/hooks/useHero';
 import { useUpdateProfile } from '../../hooks/useAdmin';
@@ -27,7 +29,7 @@ export default function ProfileSection() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const dto: UpdateProfileDTO = { fullName, bio, photoUrl: photoUrl || undefined };
+        const dto: UpdateProfileDTO = { fullName, bio, photoUrl: photoUrl || null };
         try {
             await updateProfile.mutateAsync(dto);
             notify('Profile updated successfully', 'success');
@@ -37,50 +39,47 @@ export default function ProfileSection() {
     };
 
     if (isLoading) {
-        return <div className="h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />;
+        return <div className="h-40 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-slate-800/60" />;
     }
 
     return (
-        <AdminCard title="Profile" description="Edit the headline information shown on your landing page.">
-            <form onSubmit={handleSubmit} className="space-y-5">
-                <TextField
-                    label="Full name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="John Doe"
-                />
-                <TextArea
-                    label="Bio"
-                    rows={4}
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="A short introduction…"
-                />
-                <TextField
-                    label="Photo URL"
-                    value={photoUrl}
-                    onChange={(e) => setPhotoUrl(e.target.value)}
-                    placeholder="https://…"
-                />
+        <div>
+            <SectionHeading
+                title="Profile"
+                badge="Content"
+                subtitle="Edit the headline information shown on your landing page."
+            />
 
-                {photoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                        src={photoUrl}
-                        alt="Profile preview"
-                        className="h-24 w-24 rounded-full object-cover ring-2 ring-indigo-500/40"
-                    />
-                )}
+            <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                className="rounded-3xl border border-slate-200/50 bg-white/60 p-6 shadow-xl backdrop-blur-xl dark:border-slate-800/50 dark:bg-slate-900/60 sm:p-8">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <TextField label="Full name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="John Doe" />
+                    <TextArea label="Bio" rows={4} value={bio} onChange={e => setBio(e.target.value)} placeholder="A short introduction…" />
+                    <TextField label="Photo URL" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} placeholder="https://…" />
 
-                <div className="flex justify-end">
-                    <button
-                        type="submit"
-                        disabled={updateProfile.isPending}
-                        className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-colors hover:bg-indigo-500 disabled:opacity-60">
-                        {updateProfile.isPending ? 'Saving…' : 'Save changes'}
-                    </button>
-                </div>
-            </form>
-        </AdminCard>
+                    {photoUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                            src={photoUrl}
+                            alt="Profile preview"
+                            className="h-24 w-24 rounded-full object-cover ring-2 ring-indigo-500/40"
+                        />
+                    )}
+
+                    <div className="flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={updateProfile.isPending}
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                            <Save className="h-4 w-4" />
+                            {updateProfile.isPending ? 'Saving…' : 'Save changes'}
+                        </button>
+                    </div>
+                </form>
+            </motion.div>
+        </div>
     );
 }

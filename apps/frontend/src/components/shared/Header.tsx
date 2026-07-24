@@ -29,10 +29,10 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
             <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
                 <Link href="#" className="text-xl font-bold tracking-tight flex items-center gap-2 group">
                     <div className="w-9 h-9 rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-500/20 group-hover:shadow-indigo-500/40 transition-all duration-300">
-                        D
+                        P
                     </div>
                     <span>
-                        Dev<span className="text-indigo-500">.</span>
+                        Max<span className="text-indigo-500">.</span>
                     </span>
                 </Link>
 

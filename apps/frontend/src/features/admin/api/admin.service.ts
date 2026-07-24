@@ -13,7 +13,9 @@ import {
 export class AdminService {
     //projects
     static async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
-        return apiClient<SyncProjectsResponse>('/projects/sync');
+        return apiClient<SyncProjectsResponse>('/projects/sync', {
+            method: 'POST',
+        });
     }
 
     static async editProject(id: string, data: UpdateProjectDTO): Promise<SuccessResponse<Project> | ErrorResponse> {

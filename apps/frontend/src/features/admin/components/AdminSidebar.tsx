@@ -1,15 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import { LayoutDashboard, User, FolderGit2, Sparkles, Mail } from 'lucide-react';
+import type { AdminSection } from './AdminSidebar.types';
 
-export type AdminSection = 'overview' | 'profile' | 'projects' | 'skills' | 'contacts';
+export type { AdminSection } from './AdminSidebar.types';
 
-const NAV: { id: AdminSection; label: string; icon: string }[] = [
-    { id: 'overview', label: 'Overview', icon: '📊' },
-    { id: 'profile', label: 'Profile', icon: '👤' },
-    { id: 'projects', label: 'Projects', icon: '🗂️' },
-    { id: 'skills', label: 'Skills', icon: '🛠️' },
-    { id: 'contacts', label: 'Contacts', icon: '✉️' },
+const NAV: { id: AdminSection; label: string; icon: typeof LayoutDashboard }[] = [
+    { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'projects', label: 'Projects', icon: FolderGit2 },
+    { id: 'skills', label: 'Skills', icon: Sparkles },
+    { id: 'contacts', label: 'Contacts', icon: Mail },
 ];
 
 export default function AdminSidebar({
@@ -20,10 +22,10 @@ export default function AdminSidebar({
     onChange: (section: AdminSection) => void;
 }) {
     return (
-        <div className="flex h-full flex-col p-4">
+        <div className="flex h-full w-full flex-col p-5">
             <Link
                 href="/admin"
-                className="mb-6 flex items-center gap-2 px-2 text-xl font-bold tracking-tight">
+                className="mb-8 flex items-center gap-2 px-1 text-xl font-bold tracking-tight">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 font-black text-white shadow-lg shadow-indigo-500/20">
                     A
                 </span>
@@ -34,6 +36,7 @@ export default function AdminSidebar({
 
             <nav className="flex flex-1 flex-col gap-1">
                 {NAV.map((item) => {
+                    const Icon = item.icon;
                     const isActive = active === item.id;
                     return (
                         <button
@@ -44,18 +47,16 @@ export default function AdminSidebar({
                                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
                                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                             }`}>
-                            <span className="text-lg leading-none">{item.icon}</span>
+                            <Icon className="h-[18px] w-[18px]" />
                             {item.label}
                         </button>
                     );
                 })}
             </nav>
 
-            <Link
-                href="/"
-                className="mt-4 rounded-xl border border-slate-200 px-3 py-2.5 text-center text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800">
-                ← Back to site
-            </Link>
+            <div className="border-t border-slate-200/70 pt-4 text-xs text-slate-400 dark:border-slate-800/70">
+                Portfolio · Admin v1.0
+            </div>
         </div>
     );
 }

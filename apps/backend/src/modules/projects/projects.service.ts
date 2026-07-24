@@ -140,7 +140,7 @@ export class ProjectsService {
         }
     }
 
-    update(id: string, updateProjectDto: UpdateProjectDTO) {
+    async update(id: string, updateProjectDto: UpdateProjectDTO): Promise<SuccessResponse<Project> | ErrorResponse> {
         if (!updateProjectDto || Object.keys(updateProjectDto).length === 0) {
             return {
                 success: false,
@@ -148,7 +148,7 @@ export class ProjectsService {
             };
         }
         try {
-            const updatedProject = this.prisma.project.update({
+            const updatedProject = await this.prisma.project.update({
                 where: { id },
                 data: updateProjectDto,
             });
