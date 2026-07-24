@@ -9,6 +9,7 @@ const envSchema = z.object({
     DATABASE_URL: z.string().url(),
     JWT_SECRET: z.string().min(10),
     GITHUB_TOKEN: z.string().min(10),
+    CLIENT_URL: z.string().url(),
 });
 
 const _env = envSchema.safeParse(process.env);
