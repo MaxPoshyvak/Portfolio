@@ -3,7 +3,7 @@ import { ProjectsService } from './projects.service';
 import { ErrorResponse, SuccessResponse } from '@my-app/types/dist/common';
 import { Project } from '@my-app/database';
 import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role, UpdateProjectDTO } from '@my-app/types';
+import { Role, SyncProjectsResponse, UpdateProjectDTO } from '@my-app/types';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { JwtAuthGuard } from 'src/common/guards/jwtauth.guard';
 
@@ -14,7 +14,7 @@ export class ProjectsController {
     @Post('sync')
     @Roles(Role.ADMIN)
     @UseGuards(JwtAuthGuard, RolesGuard)
-    syncProjects(): Promise<SuccessResponse<{ created: number; updated: number; skipped: number }> | ErrorResponse> {
+    syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
         return this.projectsService.syncProjects();
     }
 

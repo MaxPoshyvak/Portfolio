@@ -2,16 +2,14 @@ import { getErrorMessage } from '@my-app/types/dist/helpers';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import { Project } from '@my-app/database';
-import { ErrorResponse, SuccessResponse, UpdateProjectDTO } from '@my-app/types';
+import { ErrorResponse, SuccessResponse, UpdateProjectDTO, SyncProjectsResponse } from '@my-app/types';
 import { Octokit } from 'octokit';
 import { env } from 'src/config/env';
 
 @Injectable()
 export class ProjectsService {
     constructor(private readonly prisma: PrismaService) {}
-    async syncProjects(): Promise<
-        SuccessResponse<{ created: number; updated: number; skipped: number }> | ErrorResponse
-    > {
+    async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
         const octokit = new Octokit({
             auth: env.GITHUB_TOKEN,
         });
@@ -142,7 +140,7 @@ export class ProjectsService {
         }
     }
 
-    update(id: string, updateProjectDto: UpdateProjectDTO) {
+    async update(id: string, updateProjectDto: UpdateProjectDTO): Promise<SuccessResponse<Project> | ErrorResponse> {
         if (!updateProjectDto || Object.keys(updateProjectDto).length === 0) {
             return {
                 success: false,
@@ -150,7 +148,7 @@ export class ProjectsService {
             };
         }
         try {
-            const updatedProject = this.prisma.project.update({
+            const updatedProject = await this.prisma.project.update({
                 where: { id },
                 data: updateProjectDto,
             });

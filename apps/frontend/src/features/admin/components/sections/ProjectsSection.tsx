@@ -1,0 +1,290 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { motion, Variants } from 'framer-motion';
+import { Pencil, RefreshCw, Star } from 'lucide-react';
+import SectionHeading from '../ui/SectionHeading';
+import Modal from '../ui/Modal';
+import { TextField, TextArea, NumberField, CheckboxField } from '../ui/Field';
+import { useGetProjects } from '@/features/projects/hooks/useProjects';
+import { useEditProject, useSyncProjects } from '../../hooks/useAdmin';
+import { useToast } from '../ui/Toast';
+import { Project } from '@my-app/database';
+import { UpdateProjectDTO } from '@my-app/types';
+
+type ProjectForm = {
+    name: string;
+    customDesc: string;
+    language: string;
+    stars: number;
+    frontendPct: number;
+    backendPct: number;
+    complexity: number;
+    featured: boolean;
+    coverImage: string;
+    tags: string;
+};
+
+const toForm = (p: Project): ProjectForm => ({
+    name: p.name ?? '',
+    customDesc: p.customDesc ?? '',
+    language: p.language ?? '',
+    stars: p.stars ?? 0,
+    frontendPct: p.frontendPct ?? 0,
+    backendPct: p.backendPct ?? 0,
+    complexity: p.complexity ?? 0,
+    featured: p.featured ?? false,
+    coverImage: p.coverImage ?? '',
+    tags: (p.tags ?? []).join(', '),
+});
+
+const gridVariants: Variants = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.06 } },
+};
+
+const cardVariant: Variants = {
+    hidden: { opacity: 0, y: 18 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
+};
+
+function ProjectGridCard({ project, onEdit }: { project: Project; onEdit: (p: Project) => void }) {
+    const isImage = !!project.coverImage;
+    return (
+        <motion.div
+            variants={cardVariant}
+            className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/50 bg-white/60 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-slate-800/50 dark:bg-slate-900/60">
+            <div className="relative h-36 w-full overflow-hidden bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500">
+                {isImage ? (
+                    <Image
+                        src={project.coverImage as string}
+                        alt={project.name}
+                        width={400}
+                        height={144}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <div className="absolute inset-0 flex items-center justify-center opacity-30">
+                        <span className="text-5xl font-black text-white">{'</>'}</span>
+                    </div>
+                )}
+                {project.featured && (
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-indigo-600 backdrop-blur-sm dark:bg-slate-900/90 dark:text-indigo-300">
+                        ⭐ Featured
+                    </span>
+                )}
+                {project.language && (
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-900/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                        {project.language}
+                    </span>
+                )}
+            </div>
+
+            <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{project.name}</h3>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                        <Star className="h-4 w-4" /> {project.stars}
+                    </span>
+                </div>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 line-clamp-2 dark:text-slate-400">
+                    {project.customDesc ?? project.description ?? 'No description provided.'}
+                </p>
+
+                {project.tags && project.tags.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        {project.tags.map((tag) => (
+                            <span
+                                key={tag}
+                                className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                )}
+
+                <div className="mt-5">
+                    <button
+                        onClick={() => onEdit(project)}
+                        className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+                        <Pencil className="h-4 w-4" />
+                        Edit
+                    </button>
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+export default function ProjectsSection() {
+    const { data: projects, isLoading } = useGetProjects();
+    const editProject = useEditProject();
+    const sync = useSyncProjects();
+    const { notify } = useToast();
+
+    const [editing, setEditing] = useState<Project | null>(null);
+    const [form, setForm] = useState<ProjectForm | null>(null);
+
+    const openEditor = (project: Project) => {
+        setEditing(project);
+        setForm(toForm(project));
+    };
+
+    const handleSync = async () => {
+        try {
+            const res = await sync.mutateAsync();
+            if ('data' in res && res.data) {
+                const { created, updated, skipped } = res.data;
+                notify(`Synced — ${created} created, ${updated} updated, ${skipped} skipped`, 'success');
+            }
+        } catch (err) {
+            notify(err instanceof Error ? err.message : 'Sync failed', 'error');
+        }
+    };
+
+    const handleSave = async () => {
+        if (!editing || !form) return;
+        const dto: UpdateProjectDTO = {
+            name: form.name,
+            customDesc: form.customDesc || null,
+            language: form.language || null,
+            stars: Number(form.stars),
+            frontendPct: Number(form.frontendPct),
+            backendPct: Number(form.backendPct),
+            complexity: Number(form.complexity),
+            featured: form.featured,
+            coverImage: form.coverImage || null,
+            tags: form.tags
+                .split(',')
+                .map((t) => t.trim())
+                .filter(Boolean),
+        };
+        try {
+            await editProject.mutateAsync({ id: editing.id, data: dto });
+            notify('Project updated', 'success');
+            setEditing(null);
+            setForm(null);
+        } catch (err) {
+            notify(err instanceof Error ? err.message : 'Failed to update project', 'error');
+        }
+    };
+
+    return (
+        <div>
+            <SectionHeading
+                title="Projects"
+                badge="Content"
+                subtitle="Sync repositories from GitHub and fine-tune how each one appears on the site."
+            />
+
+            <div className="mb-6 flex justify-end">
+                <button
+                    onClick={handleSync}
+                    disabled={sync.isPending}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                    <RefreshCw className={`h-4 w-4 ${sync.isPending ? 'animate-spin' : ''}`} />
+                    {sync.isPending ? 'Syncing…' : 'Sync from GitHub'}
+                </button>
+            </div>
+
+            {isLoading ? (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-72 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-slate-800/60" />
+                    ))}
+                </div>
+            ) : (
+                <motion.div
+                    variants={gridVariants}
+                    initial="hidden"
+                    animate="show"
+                    className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                    {projects?.map((project) => (
+                        <ProjectGridCard key={project.id} project={project} onEdit={openEditor} />
+                    ))}
+                    {projects?.length === 0 && (
+                        <p className="col-span-full text-sm text-slate-500 dark:text-slate-400">
+                            No projects yet — hit “Sync from GitHub” to import them.
+                        </p>
+                    )}
+                </motion.div>
+            )}
+
+            <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit project">
+                {form && (
+                    <div className="space-y-4">
+                        <TextField
+                            label="Name"
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        />
+                        <TextArea
+                            label="Custom description"
+                            rows={3}
+                            value={form.customDesc}
+                            onChange={(e) => setForm({ ...form, customDesc: e.target.value })}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
+                            <TextField
+                                label="Language"
+                                value={form.language}
+                                onChange={(e) => setForm({ ...form, language: e.target.value })}
+                            />
+                            <NumberField
+                                label="Stars"
+                                value={form.stars}
+                                onChange={(e) => setForm({ ...form, stars: Number(e.target.value) })}
+                            />
+                        </div>
+                        <div className="grid grid-cols-3 gap-4">
+                            <NumberField
+                                label="Frontend %"
+                                value={form.frontendPct}
+                                onChange={(e) => setForm({ ...form, frontendPct: Number(e.target.value) })}
+                            />
+                            <NumberField
+                                label="Backend %"
+                                value={form.backendPct}
+                                onChange={(e) => setForm({ ...form, backendPct: Number(e.target.value) })}
+                            />
+                            <NumberField
+                                label="Complexity"
+                                value={form.complexity}
+                                onChange={(e) => setForm({ ...form, complexity: Number(e.target.value) })}
+                            />
+                        </div>
+                        <TextField
+                            label="Cover image URL"
+                            value={form.coverImage}
+                            onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
+                        />
+                        <TextField
+                            label="Tags (comma separated)"
+                            value={form.tags}
+                            onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                        />
+                        <CheckboxField
+                            label="Featured on homepage"
+                            checked={form.featured}
+                            onChange={(checked) => setForm({ ...form, featured: checked })}
+                        />
+                        <div className="flex justify-end gap-2 pt-2">
+                            <button
+                                onClick={() => setEditing(null)}
+                                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSave}
+                                disabled={editProject.isPending}
+                                className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                                {editProject.isPending ? 'Saving…' : 'Save'}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+        </div>
+    );
+}

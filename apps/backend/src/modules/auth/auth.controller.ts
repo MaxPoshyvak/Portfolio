@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ErrorResponse, LoginDTO, RegisterDTO, Role, SuccessResponse } from '@my-app/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
@@ -16,8 +16,15 @@ export class AuthController {
         return this.authService.login(loginDto);
     }
 
-    @Post('register')
-    register(@Body() registerDto: RegisterDTO): Promise<SuccessResponse<{ message: string }> | ErrorResponse> {
-        return this.authService.register(registerDto);
+    // @Post('register')
+    // register(@Body() registerDto: RegisterDTO): Promise<SuccessResponse<{ message: string }> | ErrorResponse> {
+    //     return this.authService.register(registerDto);
+    // }
+
+    @Get('check-admin')
+    @Roles(Role.ADMIN)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    checkAdmin(): Promise<SuccessResponse<{ isAdmin: boolean }> | ErrorResponse> {
+        return this.authService.checkAdmin();
     }
 }

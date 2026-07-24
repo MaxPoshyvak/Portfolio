@@ -90,4 +90,19 @@ export class AuthService {
             };
         }
     }
+
+    checkAdmin(): Promise<SuccessResponse<{ isAdmin: boolean }> | ErrorResponse> {
+        try {
+            return Promise.resolve({
+                success: true,
+                data: { isAdmin: true },
+            });
+        } catch (error) {
+            console.log(error);
+            return Promise.resolve({
+                success: false,
+                error: getErrorMessage(error),
+            });
+        }
+    }
 }

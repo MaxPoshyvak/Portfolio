@@ -7,10 +7,32 @@ import { Request } from 'express';
 export class JwtAuthGuard implements CanActivate {
     constructor(private jwtService: JwtService) {}
 
+    private extractToken(request: Request): string | undefined {
+        // Варіант 1: Якщо cookie-parser спрацював нормально
+        if (request.cookies && request.cookies.token) {
+            return request.cookies.token;
+        }
+
+        // Варіант 2: БЕЗВІДМОВНИЙ. Читаємо напряму з сирих заголовків (якщо parser підвів)
+        const rawCookies = request.headers.cookie;
+        if (rawCookies) {
+            // Шукаємо слово "token=", і беремо все до наступної крапки з комою
+            const match = rawCookies.match(/(?:^|;)\s*token\s*=\s*([^;]+)/);
+            if (match) {
+                return match[1];
+            }
+        }
+
+        // Варіант 3: Якщо запит іде з Server Action (Node.js сервер)
+        const [type, token] = request.headers.authorization?.split(' ') ?? [];
+        return type === 'Bearer' ? token : undefined;
+    }
+
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest();
 
-        const token = this.extractTokenFromHeader(request);
+        const token = this.extractToken(request);
+
         if (!token) {
             throw new UnauthorizedException('Token not found');
         }
@@ -26,10 +48,5 @@ export class JwtAuthGuard implements CanActivate {
         }
 
         return true;
-    }
-
-    private extractTokenFromHeader(request: Request): string | undefined {
-        const [type, token] = request.headers.authorization?.split(' ') ?? [];
-        return type === 'Bearer' ? token : undefined;
     }
 }
