@@ -4,27 +4,15 @@ import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 export default function StickyCursor() {
-    // =========================================================================
-    // НАЛАШТУВАННЯ ШВИДКОСТІ (ФІЗИКА ПРУЖИНИ)
-    // =========================================================================
-    // stiffness: жорсткість (більше число = швидше летить до цілі)
-    // damping: гальмування (менше число = більше "желе/відскоку", більше = швидка зупинка)
-    // mass: вага (менше число = легший курсор, швидше стартує з місця)
-
-    // 1. Налаштування для Точки (вона має бути найспритнішою)
     const dotSpringConfig = { stiffness: 800, damping: 35, mass: 0.1 };
-
-    // 2. Налаштування для Рамки (трохи плавніша, але я зробив її швидшою, ніж була)
     const borderSpringConfig = { stiffness: 400, damping: 30, mass: 0.2 };
     // =========================================================================
 
-    // Координати для ТОЧКИ (вона ЗАВЖДИ йде за мишкою)
     const mouseX = useMotionValue(-100);
     const mouseY = useMotionValue(-100);
     const mouseXSpring = useSpring(mouseX, dotSpringConfig);
     const mouseYSpring = useSpring(mouseY, dotSpringConfig);
 
-    // Координати для РАМКИ (вона прилипає до кнопки)
     const borderX = useMotionValue(-100);
     const borderY = useMotionValue(-100);
     const borderXSpring = useSpring(borderX, borderSpringConfig);
@@ -32,19 +20,22 @@ export default function StickyCursor() {
 
     const [isHovered, setIsHovered] = useState(false);
     const [rect, setRect] = useState<DOMRect | null>(null);
+    const [hasMouse, setHasMouse] = useState(false);
+
+    useEffect(() => {
+        const checkPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        setHasMouse(checkPointer);
+    }, []);
 
     useEffect(() => {
         const moveCursor = (e: MouseEvent) => {
-            // Точка оновлюється завжди по координатах миші
             mouseX.set(e.clientX);
             mouseY.set(e.clientY);
 
             if (isHovered && rect) {
-                // Рамка фіксується по центру кнопки
                 borderX.set(rect.left + rect.width / 2);
                 borderY.set(rect.top + rect.height / 2);
             } else {
-                // Якщо не на кнопці — рамка теж йде за мишкою
                 borderX.set(e.clientX);
                 borderY.set(e.clientY);
             }
@@ -72,13 +63,18 @@ export default function StickyCursor() {
         return () => window.removeEventListener('mouseover', handleMouseOver);
     }, []);
 
-    // Приховуємо системний курсор
     useEffect(() => {
+        if (!hasMouse) return;
+
         const style = document.createElement('style');
         style.innerHTML = `* { cursor: none !important; }`;
         document.head.appendChild(style);
-        return () => document.head.removeChild(style);
-    }, []);
+        return () => {
+            document.head.removeChild(style);
+        };
+    }, [hasMouse]);
+
+    if (!hasMouse) return null;
 
     return (
         <>
