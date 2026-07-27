@@ -19,8 +19,15 @@ export class ProjectsController {
     }
 
     @Get()
-    findAll(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
-        return this.projectsService.findAll();
+    findAllPublic(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
+        return this.projectsService.findAllPublic();
+    }
+
+    @Get('admin')
+    @Roles(Role.ADMIN)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    findAllAdmin(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
+        return this.projectsService.findAllAdmin();
     }
 
     @Get(':id')

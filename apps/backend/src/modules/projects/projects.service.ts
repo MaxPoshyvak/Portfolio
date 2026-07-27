@@ -9,6 +9,32 @@ import { env } from 'src/config/env';
 @Injectable()
 export class ProjectsService {
     constructor(private readonly prisma: PrismaService) {}
+
+    private async findAll(all: boolean): Promise<SuccessResponse<Project[]> | ErrorResponse> {
+        try {
+            const projects = await this.prisma.project.findMany({
+                where: all ? {} : { turnOn: true },
+                orderBy: all ? [{ turnOn: 'desc' }, { featured: 'desc' }] : [{ featured: 'desc' }],
+            });
+            if (projects.length === 0) {
+                return {
+                    success: false,
+                    error: 'No projects found',
+                };
+            }
+            return {
+                success: true,
+                data: projects,
+            };
+        } catch (error) {
+            console.log(error);
+            return {
+                success: false,
+                error: getErrorMessage(error),
+            };
+        }
+    }
+
     async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
         const octokit = new Octokit({
             auth: env.GITHUB_TOKEN,
@@ -96,30 +122,12 @@ export class ProjectsService {
         };
     }
 
-    async findAll(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
-        try {
-            const projects = await this.prisma.project.findMany({
-                orderBy: {
-                    featured: 'desc',
-                },
-            });
-            if (!projects) {
-                return {
-                    success: false,
-                    error: 'No projects found',
-                };
-            }
-            return {
-                success: true,
-                data: projects,
-            };
-        } catch (error) {
-            console.log(error);
-            return {
-                success: false,
-                error: getErrorMessage(error),
-            };
-        }
+    async findAllPublic(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
+        return this.findAll(false);
+    }
+
+    async findAllAdmin(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
+        return this.findAll(true);
     }
 
     async findOne(id: string): Promise<SuccessResponse<Project> | ErrorResponse> {

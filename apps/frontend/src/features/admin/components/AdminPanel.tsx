@@ -47,7 +47,7 @@ function renderSection(section: AdminSection, onNavigate: (s: AdminSection) => v
 }
 
 export default function AdminPanel() {
-    const { theme, toggleTheme, mounted } = useTheme();
+    const { mounted } = useTheme();
     const [section, setSection] = useState<AdminSection>('overview');
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -69,7 +69,10 @@ export default function AdminPanel() {
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 exit={{ opacity: 0 }}>
-                                <div className="absolute inset-0 bg-slate-900/50" onClick={() => setSidebarOpen(false)} />
+                                <div
+                                    className="absolute inset-0 bg-slate-900/50"
+                                    onClick={() => setSidebarOpen(false)}
+                                />
                                 <motion.aside
                                     className="absolute left-0 top-0 h-full w-64 border-r border-slate-200/70 bg-white/95 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-900/95"
                                     initial={{ x: '-100%' }}
@@ -110,7 +113,7 @@ export default function AdminPanel() {
                                 <ExternalLink className="h-4 w-4" />
                                 View site
                             </Link>
-                            {mounted && <ThemeToggle theme={theme} onToggle={toggleTheme} />}
+                            {mounted && <ThemeToggle />}
                         </header>
 
                         <main className="mx-auto w-full max-w-6xl p-4 md:p-8">

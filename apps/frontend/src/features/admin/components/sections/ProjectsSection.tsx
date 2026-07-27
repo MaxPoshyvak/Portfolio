@@ -6,8 +6,9 @@ import { motion, Variants } from 'framer-motion';
 import { Pencil, RefreshCw, Star } from 'lucide-react';
 import SectionHeading from '../ui/SectionHeading';
 import Modal from '../ui/Modal';
+import Toggle from '../ui/Toggle';
 import { TextField, TextArea, NumberField, CheckboxField } from '../ui/Field';
-import { useGetProjects } from '@/features/projects/hooks/useProjects';
+import { useGetProjectsAdmin } from '@/features/admin/hooks/useAdmin';
 import { useEditProject, useSyncProjects } from '../../hooks/useAdmin';
 import { useToast } from '../ui/Toast';
 import { Project } from '@my-app/database';
@@ -22,6 +23,7 @@ type ProjectForm = {
     backendPct: number;
     complexity: number;
     featured: boolean;
+    turnOn: boolean;
     coverImage: string;
     tags: string;
 };
@@ -35,6 +37,7 @@ const toForm = (p: Project): ProjectForm => ({
     backendPct: p.backendPct ?? 0,
     complexity: p.complexity ?? 0,
     featured: p.featured ?? false,
+    turnOn: p.turnOn ?? true,
     coverImage: p.coverImage ?? '',
     tags: (p.tags ?? []).join(', '),
 });
@@ -49,8 +52,28 @@ const cardVariant: Variants = {
     show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } },
 };
 
-function ProjectGridCard({ project, onEdit }: { project: Project; onEdit: (p: Project) => void }) {
+function ProjectGridCard({
+    project,
+    onEdit,
+    onToggle,
+}: {
+    project: Project;
+    onEdit: (p: Project) => void;
+    onToggle: (p: Project) => void;
+}) {
     const isImage = !!project.coverImage;
+    const [toggling, setToggling] = useState(false);
+    const isOn = project.turnOn ?? true;
+
+    const handleToggle = async () => {
+        setToggling(true);
+        try {
+            await onToggle(project);
+        } finally {
+            setToggling(false);
+        }
+    };
+
     return (
         <motion.div
             variants={cardVariant}
@@ -79,6 +102,11 @@ function ProjectGridCard({ project, onEdit }: { project: Project; onEdit: (p: Pr
                         {project.language}
                     </span>
                 )}
+                {!isOn && (
+                    <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
+                        Hidden
+                    </span>
+                )}
             </div>
 
             <div className="flex flex-1 flex-col p-6">
@@ -104,7 +132,21 @@ function ProjectGridCard({ project, onEdit }: { project: Project; onEdit: (p: Pr
                     </div>
                 )}
 
-                <div className="mt-5">
+                <div className="mt-5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <Toggle
+                            checked={isOn}
+                            onChange={handleToggle}
+                            disabled={toggling}
+                            label={`${project.name} visibility`}
+                        />
+                        <span
+                            className={`text-xs font-semibold ${
+                                isOn ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-500'
+                            }`}>
+                            {isOn ? 'Enabled' : 'Disabled'}
+                        </span>
+                    </div>
                     <button
                         onClick={() => onEdit(project)}
                         className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
@@ -118,7 +160,7 @@ function ProjectGridCard({ project, onEdit }: { project: Project; onEdit: (p: Pr
 }
 
 export default function ProjectsSection() {
-    const { data: projects, isLoading } = useGetProjects();
+    const { data: projects, isLoading } = useGetProjectsAdmin();
     const editProject = useEditProject();
     const sync = useSyncProjects();
     const { notify } = useToast();
@@ -129,6 +171,18 @@ export default function ProjectsSection() {
     const openEditor = (project: Project) => {
         setEditing(project);
         setForm(toForm(project));
+    };
+
+    const handleToggle = async (project: Project) => {
+        try {
+            await editProject.mutateAsync({
+                id: project.id,
+                data: { turnOn: !(project.turnOn ?? true) },
+            });
+            notify(`Project ${(project.turnOn ?? true) ? 'disabled' : 'enabled'}`, 'success');
+        } catch (err) {
+            notify(err instanceof Error ? err.message : 'Failed to update project', 'error');
+        }
     };
 
     const handleSync = async () => {
@@ -154,6 +208,7 @@ export default function ProjectsSection() {
             backendPct: Number(form.backendPct),
             complexity: Number(form.complexity),
             featured: form.featured,
+            turnOn: form.turnOn,
             coverImage: form.coverImage || null,
             tags: form.tags
                 .split(',')
@@ -201,7 +256,12 @@ export default function ProjectsSection() {
                     animate="show"
                     className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     {projects?.map((project) => (
-                        <ProjectGridCard key={project.id} project={project} onEdit={openEditor} />
+                        <ProjectGridCard
+                            key={project.id}
+                            project={project}
+                            onEdit={openEditor}
+                            onToggle={handleToggle}
+                        />
                     ))}
                     {projects?.length === 0 && (
                         <p className="col-span-full text-sm text-slate-500 dark:text-slate-400">
@@ -268,6 +328,11 @@ export default function ProjectsSection() {
                             label="Featured on homepage"
                             checked={form.featured}
                             onChange={(checked) => setForm({ ...form, featured: checked })}
+                        />
+                        <CheckboxField
+                            label="Visible on site"
+                            checked={form.turnOn}
+                            onChange={(checked) => setForm({ ...form, turnOn: checked })}
                         />
                         <div className="flex justify-end gap-2 pt-2">
                             <button

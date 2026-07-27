@@ -21,7 +21,7 @@ export default function ProjectCard({ project }: { project: Project }) {
                             alt={project.name}
                             width={400}
                             height={160}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover   rounded-t-[20px]"
                         />
                     ) : (
                         <div className="absolute inset-0 flex items-center justify-center opacity-30">

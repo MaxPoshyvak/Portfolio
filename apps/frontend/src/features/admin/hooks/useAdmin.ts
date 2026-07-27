@@ -1,14 +1,22 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminService } from '../api/admin.service';
 import { CreateSkillDTO, UpdateProfileDTO, UpdateProjectDTO, UpdateSkillDTO } from '@my-app/types';
+
+export const useGetProjectsAdmin = () => {
+    return useQuery({
+        queryKey: ['projects-admin'],
+        queryFn: () => AdminService.getProjectsAdmin(),
+    });
+};
 
 export const useSyncProjects = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: () => AdminService.syncProjects(),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projects-admin'] });
             queryClient.invalidateQueries({ queryKey: ['projects'] });
         },
     });
@@ -17,9 +25,9 @@ export const useSyncProjects = () => {
 export const useEditProject = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: UpdateProjectDTO }) =>
-            AdminService.editProject(id, data),
+        mutationFn: ({ id, data }: { id: string; data: UpdateProjectDTO }) => AdminService.editProject(id, data),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projects-admin'] });
             queryClient.invalidateQueries({ queryKey: ['projects'] });
         },
     });

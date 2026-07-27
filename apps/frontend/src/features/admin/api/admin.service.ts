@@ -12,6 +12,11 @@ import {
 
 export class AdminService {
     //projects
+    static async getProjectsAdmin(): Promise<Project[]> {
+        const response = await apiClient<Project[]>('/projects/admin');
+        return response.data;
+    }
+
     static async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
         return apiClient<SyncProjectsResponse>('/projects/sync', {
             method: 'POST',
