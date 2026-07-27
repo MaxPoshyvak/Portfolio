@@ -6,6 +6,7 @@ import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role, UpdateProfileDTO, UpdateSkillDTO } from '@my-app/types';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { JwtAuthGuard } from 'src/common/guards/jwtauth.guard';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('profile')
 export class ProfileController {
@@ -16,6 +17,7 @@ export class ProfileController {
         return this.profileService.getProfile();
     }
 
+    @UseGuards(ThrottlerGuard)
     @Post('ai')
     askAI(@Body() questionBody: { question: string }): Promise<SuccessResponse<string> | ErrorResponse> {
         return this.profileService.askAI(questionBody);

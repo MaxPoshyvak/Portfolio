@@ -7,6 +7,7 @@ import { useAskAI, useGetProfileData } from '@/features/hero/hooks/useHero';
 import Link from 'next/link';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import { TerminalSquare } from 'lucide-react';
+import { getErrorMessage } from '@my-app/types';
 
 interface TerminalLine {
     id: number;
@@ -119,9 +120,7 @@ export default function Terminal() {
             } catch (error) {
                 setHistory((prev) =>
                     prev.map((line) =>
-                        line.id === loadingId
-                            ? { ...line, text: 'Failed to connect to AI server.', type: 'error' }
-                            : line,
+                        line.id === loadingId ? { ...line, text: getErrorMessage(error), type: 'error' } : line,
                     ),
                 );
             }

@@ -19,6 +19,8 @@ export const apiClient = async <T>(endpoint: string, options: RequestInit = {}):
 
             throw new Error('Unauthorized access. Redirecting to login page...');
             // return new Promise(() => {});
+        } else if (response.status === 429) {
+            throw new Error('Rate limit exceeded. Please wait 1 minute before asking again.');
         }
 
         let errorData: Partial<ErrorResponse> = {};

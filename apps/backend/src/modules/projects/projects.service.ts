@@ -98,7 +98,11 @@ export class ProjectsService {
 
     async findAll(): Promise<SuccessResponse<Project[]> | ErrorResponse> {
         try {
-            const projects = await this.prisma.project.findMany();
+            const projects = await this.prisma.project.findMany({
+                orderBy: {
+                    featured: 'desc',
+                },
+            });
             if (!projects) {
                 return {
                     success: false,

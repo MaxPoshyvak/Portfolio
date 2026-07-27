@@ -15,7 +15,7 @@ export default function SkillCard({ skill }: { skill: Skill }) {
     const isImageIcon = !!skill.icon && /^https?:\/\//.test(skill.icon);
 
     return (
-        <div className="group relative flex flex-col rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+        <div className="group relative flex h-full flex-col rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
             <div
                 className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${category.gradient} opacity-80`}
                 aria-hidden

@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
+import Reveal from '@/components/ui/Reveal';
+import PageTransition from '@/components/ui/PageTransition';
 import { useTheme } from '@/hooks/useTheme';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import CategoryFilter, { FilterValue } from '@/features/skills/components/CategoryFilter';
@@ -44,68 +46,80 @@ export default function SkillsPage() {
             <Header />
             <BackgroundBlobs />
 
-            <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
-                {/* Heading */}
-                <div className="text-center mb-12">
-                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-md mb-6 shadow-sm">
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            <PageTransition>
+                <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
+                    {/* Heading */}
+                    <Reveal direction="up" className="text-center mb-12">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-md mb-6 shadow-sm">
+                            <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                {skills ? `${skills.length} skills` : 'Toolbox'}
+                            </span>
                         </span>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                            {skills ? `${skills.length} skills` : 'Toolbox'}
-                        </span>
-                    </span>
 
-                    <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
-                        My <br className="hidden lg:block" />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-                            Skills
-                        </span>
-                    </h1>
+                        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
+                            My <br className="hidden lg:block" />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
+                                Skills
+                            </span>
+                        </h1>
 
-                    <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                        A breakdown of the technologies I work with across frontend, backend, databases and tooling —
-                        ranked by hands-on proficiency.
-                    </p>
-                </div>
-
-                {/* Filter */}
-                {skills && skills.length > 0 && <CategoryFilter active={filter} counts={counts} onChange={setFilter} />}
-
-                {/* Loading */}
-                {isLoading && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {Array.from({ length: 8 }).map((_, i) => (
-                            <div
-                                key={i}
-                                className="h-44 rounded-3xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse"
-                            />
-                        ))}
-                    </div>
-                )}
-
-                {/* Error */}
-                {isError && (
-                    <div className="text-center py-20">
-                        <p className="text-lg font-medium text-rose-500">
-                            Failed to load skills: {(error as Error)?.message}
+                        <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                            A breakdown of the technologies I work with across frontend, backend, databases and tooling —
+                            ranked by hands-on proficiency.
                         </p>
-                    </div>
-                )}
+                    </Reveal>
 
-                {/* Empty */}
-                {!isLoading && !isError && skills && skills.length === 0 && (
-                    <div className="text-center py-20">
-                        <p className="text-lg text-slate-500 dark:text-slate-400">No skills added yet.</p>
-                    </div>
-                )}
+                    {/* Filter */}
+                    {skills && skills.length > 0 && (
+                        <Reveal direction="up" delay={0.1}>
+                            <CategoryFilter active={filter} counts={counts} onChange={setFilter} />
+                        </Reveal>
+                    )}
 
-                {/* Content */}
-                {skills && skills.length > 0 && (
-                    <>{filter === 'all' ? <SkillsSection skills={filtered} /> : <SkillsGrid skills={filtered} />}</>
-                )}
-            </main>
+                    {/* Loading */}
+                    {isLoading && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {Array.from({ length: 8 }).map((_, i) => (
+                                <div
+                                    key={i}
+                                    className="h-44 rounded-3xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse"
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Error */}
+                    {isError && (
+                        <Reveal direction="up">
+                            <div className="text-center py-20">
+                                <p className="text-lg font-medium text-rose-500">
+                                    Failed to load skills: {(error as Error)?.message}
+                                </p>
+                            </div>
+                        </Reveal>
+                    )}
+
+                    {/* Empty */}
+                    {!isLoading && !isError && skills && skills.length === 0 && (
+                        <Reveal direction="up">
+                            <div className="text-center py-20">
+                                <p className="text-lg text-slate-500 dark:text-slate-400">No skills added yet.</p>
+                            </div>
+                        </Reveal>
+                    )}
+
+                    {/* Content */}
+                    {skills && skills.length > 0 && (
+                        <Reveal direction="up" delay={0.1}>
+                            {filter === 'all' ? <SkillsSection skills={filtered} /> : <SkillsGrid skills={filtered} />}
+                        </Reveal>
+                    )}
+                </main>
+            </PageTransition>
         </div>
     );
 }

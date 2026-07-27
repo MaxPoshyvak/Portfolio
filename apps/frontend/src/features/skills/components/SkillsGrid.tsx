@@ -1,12 +1,15 @@
 import SkillCard from './SkillCard';
 import { Skill } from '@my-app/database';
+import { StaggerContainer, StaggerItem } from '@/components/ui/Stagger';
 
 export default function SkillsGrid({ skills }: { skills: Skill[] }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {skills.map((skill) => (
-                <SkillCard key={skill.id} skill={skill} />
+                <StaggerItem key={skill.id} className="h-full">
+                    <SkillCard skill={skill} />
+                </StaggerItem>
             ))}
-        </div>
+        </StaggerContainer>
     );
 }
