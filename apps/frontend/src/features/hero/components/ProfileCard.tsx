@@ -1,8 +1,9 @@
+import TiltCard from '@/components/ui/TitlCard';
 import Image from 'next/image';
 
 export default function ProfileCard({ imageUrl }: { imageUrl: string | null }) {
     return (
-        <div className="flex justify-center items-center order-1 lg:order-2">
+        <TiltCard className="flex justify-center items-center">
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 animate-float">
                 <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 opacity-40 blur-2xl"></div>
 
@@ -32,6 +33,6 @@ export default function ProfileCard({ imageUrl }: { imageUrl: string | null }) {
                     </div>
                 </div>
             </div>
-        </div>
+        </TiltCard>
     );
 }

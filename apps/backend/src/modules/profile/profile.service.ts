@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import type { Profile } from '@my-app/database';
 import { ErrorResponse, getErrorMessage, SuccessResponse, UpdateProfileDTO } from '@my-app/types';
+import { askAI } from 'src/common/ai/aiQuestions';
 
 @Injectable()
 export class ProfileService {
@@ -24,6 +25,42 @@ export class ProfileService {
             return {
                 success: true,
                 data: profile,
+            };
+        } catch (error) {
+            console.log(error);
+            return {
+                success: false,
+                error: getErrorMessage(error),
+            };
+        }
+    }
+
+    async askAI(questionBody: { question: string }): Promise<SuccessResponse<string> | ErrorResponse> {
+        const { question } = questionBody;
+        if (!question) {
+            return {
+                success: false,
+                error: 'No question provided',
+            };
+        }
+        const questionLength = question.length;
+        if (questionLength > 1000) {
+            return {
+                success: false,
+                error: 'Question is too long',
+            };
+        }
+        try {
+            const aiResponse = await askAI(question);
+            if (aiResponse) {
+                return {
+                    success: true,
+                    data: aiResponse,
+                };
+            }
+            return {
+                success: false,
+                error: 'Sorry, something went wrong. Please try again later.',
             };
         } catch (error) {
             console.log(error);

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { ProfileService } from './profile.service';
 import { ErrorResponse, SuccessResponse } from '@my-app/types/dist/common';
 import { Profile } from '@my-app/database';
@@ -14,6 +14,11 @@ export class ProfileController {
     @Get()
     getProfile(): Promise<SuccessResponse<Profile> | ErrorResponse> {
         return this.profileService.getProfile();
+    }
+
+    @Post('ai')
+    askAI(@Body() questionBody: { question: string }): Promise<SuccessResponse<string> | ErrorResponse> {
+        return this.profileService.askAI(questionBody);
     }
 
     @Patch()

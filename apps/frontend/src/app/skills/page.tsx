@@ -11,12 +11,18 @@ import SkillsSection from '@/features/skills/components/SkillsSection';
 import { SKILL_CATEGORIES } from '@/features/skills/components/categories';
 
 export default function SkillsPage() {
-    const { theme, toggleTheme, mounted } = useTheme();
+    const { mounted } = useTheme();
     const { data: skills, isLoading, isError, error } = useGetSkills();
     const [filter, setFilter] = useState<FilterValue>('all');
 
     const counts = useMemo(() => {
-        const base: Record<FilterValue, number> = { all: skills?.length ?? 0, frontend: 0, backend: 0, db: 0, tools: 0 };
+        const base: Record<FilterValue, number> = {
+            all: skills?.length ?? 0,
+            frontend: 0,
+            backend: 0,
+            db: 0,
+            tools: 0,
+        };
         skills?.forEach((s) => {
             if (SKILL_CATEGORIES.includes(s.category as never)) {
                 base[s.category as FilterValue] += 1;
@@ -35,7 +41,7 @@ export default function SkillsPage() {
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
-            <Header theme={theme} onToggleTheme={toggleTheme} />
+            <Header />
             <BackgroundBlobs />
 
             <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
@@ -65,9 +71,7 @@ export default function SkillsPage() {
                 </div>
 
                 {/* Filter */}
-                {skills && skills.length > 0 && (
-                    <CategoryFilter active={filter} counts={counts} onChange={setFilter} />
-                )}
+                {skills && skills.length > 0 && <CategoryFilter active={filter} counts={counts} onChange={setFilter} />}
 
                 {/* Loading */}
                 {isLoading && (
@@ -93,21 +97,13 @@ export default function SkillsPage() {
                 {/* Empty */}
                 {!isLoading && !isError && skills && skills.length === 0 && (
                     <div className="text-center py-20">
-                        <p className="text-lg text-slate-500 dark:text-slate-400">
-                            No skills added yet.
-                        </p>
+                        <p className="text-lg text-slate-500 dark:text-slate-400">No skills added yet.</p>
                     </div>
                 )}
 
                 {/* Content */}
                 {skills && skills.length > 0 && (
-                    <>
-                        {filter === 'all' ? (
-                            <SkillsSection skills={filtered} />
-                        ) : (
-                            <SkillsGrid skills={filtered} />
-                        )}
-                    </>
+                    <>{filter === 'all' ? <SkillsSection skills={filtered} /> : <SkillsGrid skills={filtered} />}</>
                 )}
             </main>
         </div>

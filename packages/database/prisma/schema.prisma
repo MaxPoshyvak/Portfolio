@@ -25,6 +25,7 @@ model Project {
   githubId    Int      @unique @map("github_id")
   name        String
   githubUrl   String   @map("github_url")
+  projectUrl  String?  @map("project_url")
   description String?
   customDesc  String?  @map("custom_desc")
   language    String?

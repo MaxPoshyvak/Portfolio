@@ -15,7 +15,7 @@ export default function ProjectsPage() {
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
-            <Header theme={theme} onToggleTheme={toggleTheme} />
+            <Header />
             <BackgroundBlobs />
 
             <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
