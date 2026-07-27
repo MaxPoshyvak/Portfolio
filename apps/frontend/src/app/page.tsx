@@ -22,15 +22,22 @@ export default function PortfolioHero() {
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
-            <Header theme={theme} onToggleTheme={toggleTheme} />
+            <Header />
 
-            <main className="relative flex items-center justify-center h-[calc(100dvh-5rem)] overflow-hidden" id="home">
+            <main
+                className="relative flex items-center justify-center min-h-[calc(100dvh-5rem)] overflow-hidden"
+                id="home">
                 <BackgroundBlobs />
 
                 <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-                        <HeroContent fullName={ProfileData.fullName} bio={ProfileData.bio} />
-                        <ProfileCard imageUrl={ProfileData.photoUrl} />
+                        <div className="order-2 lg:order-1 flex flex-col justify-center">
+                            <HeroContent fullName={ProfileData.fullName} bio={ProfileData.bio} />
+                        </div>
+
+                        <div className="order-1 lg:order-2 flex justify-center items-center h-full">
+                            <ProfileCard imageUrl={ProfileData.photoUrl} />
+                        </div>
                     </div>
 
                     <TechStackPills />

@@ -2,6 +2,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+    body {
+        @apply bg-white dark:bg-[#050505] text-slate-900 dark:text-white antialiased;
+    }
+}
+
 @keyframes blob {
     0% {
         transform: translate(0px, 0px) scale(1);
@@ -38,4 +44,16 @@
 }
 .animation-delay-4000 {
     animation-delay: 4s;
+}
+
+/* Вимикаємо стандартний фейд */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* ЗАВЖДИ тримаємо нову тему на самому верху під час анімації */
+::view-transition-new(root) {
+    z-index: 9999;
 }

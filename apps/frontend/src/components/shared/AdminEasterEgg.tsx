@@ -25,6 +25,15 @@ export default function AdminEasterEgg() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
+    useEffect(() => {
+        const handleCustomTrigger = () => {
+            triggerAdminFlow();
+        };
+
+        window.addEventListener('trigger-admin-easter-egg', handleCustomTrigger as EventListener);
+        return () => window.removeEventListener('trigger-admin-easter-egg', handleCustomTrigger as EventListener);
+    }, []);
+
     // 2. Активація
     useEffect(() => {
         if (keys === 'admin') {

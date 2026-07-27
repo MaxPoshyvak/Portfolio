@@ -6,4 +6,12 @@ export class HeroService {
         const response = await apiClient<Profile>('/profile');
         return response.data;
     }
+
+    static async askAI(question: string): Promise<string> {
+        const response = await apiClient<string>('/profile/ai', {
+            method: 'POST',
+            body: JSON.stringify({ question }),
+        });
+        return response.data;
+    }
 }

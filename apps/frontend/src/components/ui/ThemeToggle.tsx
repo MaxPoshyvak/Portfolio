@@ -1,7 +1,6 @@
-interface ThemeToggleProps {
-    theme: 'light' | 'dark';
-    onToggle: () => void;
-}
+'use client';
+
+import { useState, useEffect } from 'react';
 
 export const SunIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,13 +24,73 @@ export const MoonIcon = () => (
     </svg>
 );
 
-export default function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
+export default function ThemeToggleBtn() {
+    const [isDark, setIsDark] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+
+        // НОВЕ: При завантаженні сторінки перевіряємо localStorage
+        const savedTheme = localStorage.getItem('theme');
+
+        if (savedTheme === 'dark') {
+            setIsDark(true);
+            document.documentElement.classList.add('dark');
+        } else if (savedTheme === 'light') {
+            setIsDark(false);
+            document.documentElement.classList.remove('dark');
+        } else {
+            // Якщо нічого не збережено, беремо те, що зараз є в DOM
+            setIsDark(document.documentElement.classList.contains('dark'));
+        }
+    }, []);
+
+    const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+        const nextIsDark = !isDark;
+
+        setIsDark(nextIsDark);
+
+        // НОВЕ: Зберігаємо вибір користувача в localStorage
+        localStorage.setItem('theme', nextIsDark ? 'dark' : 'light');
+
+        if (!document.startViewTransition) {
+            document.documentElement.classList.toggle('dark', nextIsDark);
+            return;
+        }
+
+        const x = e.clientX;
+        const y = e.clientY;
+        const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+        const transition = document.startViewTransition(() => {
+            document.documentElement.classList.toggle('dark', nextIsDark);
+        });
+
+        transition.ready.then(() => {
+            document.documentElement.animate(
+                {
+                    clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
+                },
+                {
+                    duration: 500,
+                    easing: 'ease-in-out',
+                    pseudoElement: '::view-transition-new(root)',
+                },
+            );
+        });
+    };
+
+    if (!mounted) {
+        return <button className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800/50 w-10 h-10" aria-hidden="true" />;
+    }
+
     return (
         <button
-            onClick={onToggle}
+            onClick={toggleTheme}
             className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             aria-label="Toggle Dark Mode">
-            {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+            {isDark ? <SunIcon /> : <MoonIcon />}
         </button>
     );
 }

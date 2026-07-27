@@ -5,11 +5,6 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 import { navLinks } from '@/lib/data';
 import Link from 'next/dist/client/link';
 
-interface HeaderProps {
-    theme: 'light' | 'dark';
-    onToggleTheme: () => void;
-}
-
 export const MenuIcon = ({ isOpen }: { isOpen: boolean }) => (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
@@ -21,7 +16,7 @@ export const MenuIcon = ({ isOpen }: { isOpen: boolean }) => (
     </svg>
 );
 
-export default function Header({ theme, onToggleTheme }: HeaderProps) {
+export default function Header() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     return (
@@ -48,7 +43,7 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
                 </nav>
 
                 <div className="flex items-center gap-4">
-                    <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+                    <ThemeToggle />
 
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

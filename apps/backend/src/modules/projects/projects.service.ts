@@ -51,6 +51,7 @@ export class ProjectsService {
                 description: repo.description,
                 language: repo.language,
                 stars: repo.stargazers_count || 0,
+                projectUrl: repo.homepage,
             };
 
             if (!existingProject) {
@@ -70,7 +71,8 @@ export class ProjectsService {
                     existingProject.githubUrl !== githubDataToSave.githubUrl ||
                     existingProject.description !== githubDataToSave.description ||
                     existingProject.language !== githubDataToSave.language ||
-                    existingProject.stars !== githubDataToSave.stars;
+                    existingProject.stars !== githubDataToSave.stars ||
+                    existingProject.projectUrl !== githubDataToSave.projectUrl;
 
                 if (hasChanges) {
                     // Дані відрізняються -> ОНОВЛЮЄМО

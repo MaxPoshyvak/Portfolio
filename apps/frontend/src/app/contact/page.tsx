@@ -12,10 +12,10 @@ export default function ContactPage() {
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 ">
-            <Header theme={theme} onToggleTheme={toggleTheme} />
+            <Header />
             <BackgroundBlobs />
 
-            <main className="relative z-10 flex items-center justify-center h-[calc(100dvh-5rem)] max-w-6xl mx-auto px-6 ">
+            <main className="relative z-10 flex items-center justify-center min-h-[calc(100dvh-5rem)] max-w-6xl mx-auto px-6 ">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                     {/* Left: intro */}
                     <div className="text-center lg:text-left">
