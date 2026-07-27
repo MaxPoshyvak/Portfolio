@@ -86,6 +86,7 @@ export default function ProjectCard({ project }: { project: Project }) {
                         <div className="mt-6 flex items-center justify-end gap-3">
                             {/* 1. Кнопка Code (Зробив її трохи спокійнішою - Secondary) */}
                             <Link
+                                data-magnetic="true"
                                 href={project.githubUrl}
                                 target="_blank"
                                 rel="noreferrer"
@@ -97,6 +98,7 @@ export default function ProjectCard({ project }: { project: Project }) {
                             {/* 2. Кнопка Live (Акцентна, з градієнтом, світінням та пульсацією) */}
                             {project.projectUrl && (
                                 <Link
+                                    data-magnetic="true"
                                     href={project.projectUrl}
                                     target="_blank"
                                     rel="noreferrer"

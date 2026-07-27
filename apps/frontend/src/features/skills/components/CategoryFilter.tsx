@@ -24,6 +24,7 @@ export default function CategoryFilter({
                 const isActive = active === tab.value;
                 return (
                     <button
+                        data-magnetic="true"
                         key={tab.value}
                         type="button"
                         onClick={() => onChange(tab.value)}

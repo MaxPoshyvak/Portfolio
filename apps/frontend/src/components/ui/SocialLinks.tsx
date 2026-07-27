@@ -1,4 +1,5 @@
 import { socialLinks } from '@/lib/data';
+import Link from 'next/link';
 
 export const GithubIcon = () => (
     <svg
@@ -46,26 +47,31 @@ export const MailIcon = () => (
 export default function SocialLinks() {
     return (
         <div className="flex items-center justify-center lg:justify-start gap-6">
-            <a
+            <Link
+                data-magnetic="true"
                 href={socialLinks.github}
                 target="_blank"
                 rel="noreferrer"
                 className="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                 <span className="sr-only">GitHub</span>
                 <GithubIcon />
-            </a>
-            <a
+            </Link>
+            <Link
+                data-magnetic="true"
                 href={socialLinks.linkedin}
                 target="_blank"
                 rel="noreferrer"
                 className="text-slate-400 hover:text-indigo-500 transition-colors">
                 <span className="sr-only">LinkedIn</span>
                 <LinkedinIcon />
-            </a>
-            <a href={socialLinks.email} className="text-slate-400 hover:text-pink-500 transition-colors">
+            </Link>
+            <Link
+                data-magnetic="true"
+                href={socialLinks.email}
+                className="text-slate-400 hover:text-pink-500 transition-colors">
                 <span className="sr-only">Email</span>
                 <MailIcon />
-            </a>
+            </Link>
         </div>
     );
 }

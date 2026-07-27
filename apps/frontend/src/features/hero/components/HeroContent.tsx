@@ -28,6 +28,7 @@ export default function HeroContent({ fullName, bio }: { fullName: string; bio: 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
                 <Link
                     href="/projects"
+                    data-magnetic="true"
                     className="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-all duration-300 shadow-[0_0_40px_-10px_rgba(99,102,241,0.4)] flex items-center justify-center gap-2 group">
                     View My Work
                     <svg
@@ -46,6 +47,7 @@ export default function HeroContent({ fullName, bio }: { fullName: string; bio: 
 
                 <Link
                     href="/contact"
+                    data-magnetic="true"
                     className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/50 dark:bg-slate-900/50 text-slate-900 dark:text-white font-semibold border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2">
                     Let's Talk
                 </Link>

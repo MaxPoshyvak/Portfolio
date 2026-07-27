@@ -31,9 +31,10 @@ export default function Header() {
                     </span>
                 </Link>
 
-                <nav className="hidden md:flex items-center gap-8">
+                <nav className="flex max-md:hidden items-center gap-8">
                     {navLinks.map((link) => (
                         <Link
+                            data-magnetic="true"
                             key={link.name}
                             href={link.href}
                             className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors">

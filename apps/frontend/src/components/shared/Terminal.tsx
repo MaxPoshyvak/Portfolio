@@ -243,6 +243,7 @@ export default function Terminal() {
         <>
             {/* Плаваюча кнопка виклику (анімовано зникає, коли термінал відкритий) */}
             <button
+                data-magnetic="true"
                 onClick={() => setIsOpen(true)}
                 className={`fixed bottom-6 right-6 z-40 p-3.5 bg-black/60 backdrop-blur-xl border border-green-500/40 text-green-400 rounded-xl shadow-[0_0_20px_rgba(0,255,0,0.15)] hover:bg-green-500/20 hover:border-green-400 hover:text-green-300 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group
                     ${isOpen ? 'opacity-0 scale-50 translate-y-8 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'}

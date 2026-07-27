@@ -87,6 +87,7 @@ export default function ThemeToggleBtn() {
 
     return (
         <button
+            data-magnetic="true"
             onClick={toggleTheme}
             className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             aria-label="Toggle Dark Mode">

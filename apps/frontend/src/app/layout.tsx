@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import './globals.css';
 import AdminEasterEgg from '@/components/shared/AdminEasterEgg';
 import Terminal from '@/components/shared/Terminal';
+import StickyCursor from '@/components/ui/StickyCursor';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <body>
                 <QueryProvider>
                     {children}
+                    <StickyCursor />
                     <AdminEasterEgg />
                     <Terminal />
                 </QueryProvider>

@@ -47,6 +47,7 @@ export default function ContactForm() {
                 <div>
                     <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Name</label>
                     <input
+                        data-magnetic="true"
                         type="text"
                         name="name"
                         value={form.name}
@@ -60,6 +61,7 @@ export default function ContactForm() {
                 <div>
                     <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Email</label>
                     <input
+                        data-magnetic="true"
                         type="email"
                         name="email"
                         value={form.email}
@@ -73,6 +75,7 @@ export default function ContactForm() {
                 <div>
                     <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Message</label>
                     <textarea
+                        data-magnetic="true"
                         name="message"
                         value={form.message}
                         onChange={handleChange}
@@ -91,6 +94,7 @@ export default function ContactForm() {
                 {status === 'error' && <p className="text-sm font-medium text-rose-500">❌ {errorMsg}</p>}
 
                 <button
+                    data-magnetic="true"
                     type="submit"
                     disabled={isPending}
                     className="w-full px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-semibold hover:opacity-90 disabled:opacity-60 transition-all duration-300 shadow-[0_0_40px_-10px_rgba(99,102,241,0.4)] flex items-center justify-center gap-2">
