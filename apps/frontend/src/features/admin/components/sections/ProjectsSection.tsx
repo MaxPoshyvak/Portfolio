@@ -235,6 +235,7 @@ export default function ProjectsSection() {
 
             <div className="mb-6 flex justify-end">
                 <button
+                    data-magnetic="true"
                     onClick={handleSync}
                     disabled={sync.isPending}
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
@@ -275,11 +276,13 @@ export default function ProjectsSection() {
                 {form && (
                     <div className="space-y-4">
                         <TextField
+                            data-magnetic="true"
                             label="Name"
                             value={form.name}
                             onChange={(e) => setForm({ ...form, name: e.target.value })}
                         />
                         <TextArea
+                            data-magnetic="true"
                             label="Custom description"
                             rows={3}
                             value={form.customDesc}
@@ -287,11 +290,13 @@ export default function ProjectsSection() {
                         />
                         <div className="grid grid-cols-2 gap-4">
                             <TextField
+                                data-magnetic="true"
                                 label="Language"
                                 value={form.language}
                                 onChange={(e) => setForm({ ...form, language: e.target.value })}
                             />
                             <NumberField
+                                data-magnetic="true"
                                 label="Stars"
                                 value={form.stars}
                                 onChange={(e) => setForm({ ...form, stars: Number(e.target.value) })}
@@ -299,48 +304,57 @@ export default function ProjectsSection() {
                         </div>
                         <div className="grid grid-cols-3 gap-4">
                             <NumberField
+                                data-magnetic="true"
                                 label="Frontend %"
                                 value={form.frontendPct}
                                 onChange={(e) => setForm({ ...form, frontendPct: Number(e.target.value) })}
                             />
                             <NumberField
+                                data-magnetic="true"
                                 label="Backend %"
                                 value={form.backendPct}
                                 onChange={(e) => setForm({ ...form, backendPct: Number(e.target.value) })}
                             />
                             <NumberField
+                                data-magnetic="true"
                                 label="Complexity"
                                 value={form.complexity}
                                 onChange={(e) => setForm({ ...form, complexity: Number(e.target.value) })}
                             />
                         </div>
                         <TextField
+                            data-magnetic="true"
                             label="Cover image URL"
                             value={form.coverImage}
                             onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
                         />
                         <TextField
+                            data-magnetic="true"
                             label="Tags (comma separated)"
                             value={form.tags}
                             onChange={(e) => setForm({ ...form, tags: e.target.value })}
                         />
                         <CheckboxField
+                            data-magnetic="true"
                             label="Featured on homepage"
                             checked={form.featured}
                             onChange={(checked) => setForm({ ...form, featured: checked })}
                         />
                         <CheckboxField
+                            data-magnetic="true"
                             label="Visible on site"
                             checked={form.turnOn}
                             onChange={(checked) => setForm({ ...form, turnOn: checked })}
                         />
                         <div className="flex justify-end gap-2 pt-2">
                             <button
+                                data-magnetic="true"
                                 onClick={() => setEditing(null)}
                                 className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                                 Cancel
                             </button>
                             <button
+                                data-magnetic="true"
                                 onClick={handleSave}
                                 disabled={editProject.isPending}
                                 className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">

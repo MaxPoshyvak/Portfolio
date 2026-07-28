@@ -23,9 +23,7 @@ export default function AdminSidebar({
 }) {
     return (
         <div className="flex h-full w-full flex-col p-5">
-            <Link
-                href="/admin"
-                className="mb-8 flex items-center gap-2 px-1 text-xl font-bold tracking-tight">
+            <Link href="/admin" className="mb-8 flex items-center gap-2 px-1 text-xl font-bold tracking-tight">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 font-black text-white shadow-lg shadow-indigo-500/20">
                     A
                 </span>
@@ -40,6 +38,7 @@ export default function AdminSidebar({
                     const isActive = active === item.id;
                     return (
                         <button
+                            data-magnetic="true"
                             key={item.id}
                             onClick={() => onChange(item.id)}
                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${

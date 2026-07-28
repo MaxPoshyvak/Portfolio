@@ -9,6 +9,7 @@ import { useGetProfileData } from '@/features/hero/hooks/useHero';
 import { useUpdateProfile } from '../../hooks/useAdmin';
 import { useToast } from '../ui/Toast';
 import { UpdateProfileDTO } from '@my-app/types';
+import Image from 'next/image';
 
 export default function ProfileSection() {
     const { data: profile, isLoading } = useGetProfileData();
@@ -56,13 +57,34 @@ export default function ProfileSection() {
                 transition={{ duration: 0.4, ease: 'easeOut' }}
                 className="rounded-3xl border border-slate-200/50 bg-white/60 p-6 shadow-xl backdrop-blur-xl dark:border-slate-800/50 dark:bg-slate-900/60 sm:p-8">
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <TextField label="Full name" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="John Doe" />
-                    <TextArea label="Bio" rows={4} value={bio} onChange={e => setBio(e.target.value)} placeholder="A short introduction…" />
-                    <TextField label="Photo URL" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} placeholder="https://…" />
+                    <TextField
+                        data-magnetic="true"
+                        label="Full name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="John Doe"
+                    />
+                    <TextArea
+                        data-magnetic="true"
+                        label="Bio"
+                        rows={4}
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="A short introduction…"
+                    />
+                    <TextField
+                        data-magnetic="true"
+                        label="Photo URL"
+                        value={photoUrl}
+                        onChange={(e) => setPhotoUrl(e.target.value)}
+                        placeholder="https://…"
+                    />
 
                     {photoUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
+                            width={96}
+                            height={96}
                             src={photoUrl}
                             alt="Profile preview"
                             className="h-24 w-24 rounded-full object-cover ring-2 ring-indigo-500/40"
@@ -71,6 +93,7 @@ export default function ProfileSection() {
 
                     <div className="flex justify-end">
                         <button
+                            data-magnetic="true"
                             type="submit"
                             disabled={updateProfile.isPending}
                             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">

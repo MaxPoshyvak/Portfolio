@@ -28,26 +28,36 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
     const { data: profile } = useGetProfileData();
 
     const stats = [
-        { label: 'Projects', value: projects?.length ?? '—', icon: FolderGit2, gradient: 'from-indigo-500 to-purple-500' },
+        {
+            label: 'Projects',
+            value: projects?.length ?? '—',
+            icon: FolderGit2,
+            gradient: 'from-indigo-500 to-purple-500',
+        },
         { label: 'Skills', value: skills?.length ?? '—', icon: Sparkles, gradient: 'from-purple-500 to-pink-500' },
         { label: 'Profile', value: profile?.fullName ? 'Set' : '—', icon: User, gradient: 'from-pink-500 to-rose-500' },
     ];
 
     const quickActions = [
-        { id: 'projects' as AdminSection, label: 'Manage Projects', desc: 'Sync & edit repositories', icon: FolderGit2 },
+        {
+            id: 'projects' as AdminSection,
+            label: 'Manage Projects',
+            desc: 'Sync & edit repositories',
+            icon: FolderGit2,
+        },
         { id: 'skills' as AdminSection, label: 'Manage Skills', desc: 'Add or update technologies', icon: Sparkles },
         { id: 'contacts' as AdminSection, label: 'Contact Inbox', desc: 'Read incoming messages', icon: Mail },
     ];
 
     return (
         <div className="space-y-6">
-            <SectionHeading title="Dashboard" badge="Admin panel" subtitle="Manage the content that powers your public portfolio." />
+            <SectionHeading
+                title="Dashboard"
+                badge="Admin panel"
+                subtitle="Manage the content that powers your public portfolio."
+            />
 
-            <motion.div
-                variants={container}
-                initial="hidden"
-                animate="show"
-                className="grid grid-cols-1 gap-6">
+            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-1 gap-6">
                 {/* Welcome hero */}
                 <motion.div
                     variants={item}
@@ -59,15 +69,15 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
                         <p className="text-sm font-semibold uppercase tracking-widest text-white/70">Welcome back</p>
                         <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">Let’s keep your portfolio sharp.</h2>
                         <p className="mt-3 max-w-xl text-white/80">
-                            Jump into any section to update projects, fine-tune your skills, or review messages — every change
-                            goes live instantly.
+                            Jump into any section to update projects, fine-tune your skills, or review messages — every
+                            change goes live instantly.
                         </p>
                     </div>
                 </motion.div>
 
                 {/* Stats */}
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                    {stats.map(stat => {
+                    {stats.map((stat) => {
                         const Icon = stat.icon;
                         return (
                             <motion.div
@@ -79,7 +89,9 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
                                     <Icon className="h-6 w-6" />
                                 </div>
                                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                                <p className="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white">{stat.value}</p>
+                                <p className="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white">
+                                    {stat.value}
+                                </p>
                             </motion.div>
                         );
                     })}
@@ -87,10 +99,11 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
 
                 {/* Quick actions */}
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                    {quickActions.map(action => {
+                    {quickActions.map((action) => {
                         const Icon = action.icon;
                         return (
                             <motion.button
+                                data-magnetic="true"
                                 key={action.id}
                                 variants={item}
                                 onClick={() => onNavigate(action.id)}

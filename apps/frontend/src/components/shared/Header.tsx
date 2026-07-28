@@ -48,7 +48,8 @@ export default function Header() {
 
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden p-2 text-slate-600 dark:text-slate-300">
+                        className="md:hidden p-2 text-slate-600 dark:text-slate-300"
+                        aria-label={isMobileMenuOpen ? 'Open menu' : 'Close menu'}>
                         <MenuIcon isOpen={isMobileMenuOpen} />
                     </button>
                 </div>

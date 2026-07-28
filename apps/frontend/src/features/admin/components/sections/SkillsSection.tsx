@@ -60,7 +60,10 @@ function SkillGridCard({
         <motion.div
             variants={cardVariant}
             className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/50 bg-white/60 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-slate-800/50 dark:bg-slate-900/60">
-            <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${category.gradient} opacity-80`} aria-hidden />
+            <div
+                className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${category.gradient} opacity-80`}
+                aria-hidden
+            />
 
             <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-start justify-between gap-3">
@@ -69,27 +72,38 @@ function SkillGridCard({
                             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr ${category.gradient} text-xl font-black text-white shadow-md`}>
                             {isImageIcon ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={skill.icon as string} alt={skill.name} className="h-7 w-7 rounded-md object-cover" />
+                                <img
+                                    src={skill.icon as string}
+                                    alt={skill.name}
+                                    className="h-7 w-7 rounded-md object-cover"
+                                />
                             ) : (
                                 <span className="leading-none">{skill.icon || skill.name.charAt(0).toUpperCase()}</span>
                             )}
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{skill.name}</h3>
-                            <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${category.badge}`}>
+                            <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                                {skill.name}
+                            </h3>
+                            <span
+                                className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${category.badge}`}>
                                 {category.label}
                             </span>
                         </div>
                     </div>
                     {skill.year > 0 && (
-                        <span className="shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">since {skill.year}</span>
+                        <span className="shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">
+                            since {skill.year}
+                        </span>
                     )}
                 </div>
 
                 <div className="mt-6">
                     <div className="mb-1.5 flex items-center justify-between">
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Proficiency</span>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{skill.level}/4</span>
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            {skill.level}/4
+                        </span>
                     </div>
                     <div className="flex gap-1.5">
                         {Array.from({ length: 4 }).map((_, i) => (
@@ -105,12 +119,14 @@ function SkillGridCard({
 
                 <div className="mt-5 flex items-center gap-2">
                     <button
+                        data-magnetic="true"
                         onClick={() => onEdit(skill)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
                         <Pencil className="h-4 w-4" />
                         Edit
                     </button>
                     <button
+                        data-magnetic="true"
                         onClick={() => onDelete(skill)}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-400 dark:hover:bg-rose-500/10">
                         <Trash2 className="h-4 w-4" />
@@ -214,7 +230,7 @@ export default function SkillsSection() {
                     initial="hidden"
                     animate="show"
                     className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {skills?.map(skill => (
+                    {skills?.map((skill) => (
                         <SkillGridCard key={skill.id} skill={skill} onEdit={openEdit} onDelete={handleDelete} />
                     ))}
                     {skills?.length === 0 && (
@@ -225,20 +241,30 @@ export default function SkillsSection() {
 
             <Modal open={isOpen} onClose={() => setIsOpen(false)} title={editing ? 'Edit skill' : 'Add skill'}>
                 <div className="space-y-4">
-                    <TextField label="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+                    <TextField
+                        data-magnetic="true"
+                        label="Name"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    />
                     <div className="grid grid-cols-2 gap-4">
-                        <SelectField label="Category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
-                            {SKILL_CATEGORIES.map(c => (
+                        <SelectField
+                            data-magnetic="true"
+                            label="Category"
+                            value={form.category}
+                            onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                            {SKILL_CATEGORIES.map((c) => (
                                 <option key={c} value={c}>
                                     {CATEGORY_META[c].label}
                                 </option>
                             ))}
                         </SelectField>
                         <SelectField
+                            data-magnetic="true"
                             label="Level (1–4)"
                             value={String(form.level)}
-                            onChange={e => setForm({ ...form, level: Number(e.target.value) })}>
-                            {[1, 2, 3, 4].map(l => (
+                            onChange={(e) => setForm({ ...form, level: Number(e.target.value) })}>
+                            {[1, 2, 3, 4].map((l) => (
                                 <option key={l} value={l}>
                                     {l}
                                 </option>
@@ -246,21 +272,34 @@ export default function SkillsSection() {
                         </SelectField>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <NumberField label="Year" value={form.year} onChange={e => setForm({ ...form, year: Number(e.target.value) })} />
-                        <NumberField label="Order" value={form.order} onChange={e => setForm({ ...form, order: Number(e.target.value) })} />
+                        <NumberField
+                            data-magnetic="true"
+                            label="Year"
+                            value={form.year}
+                            onChange={(e) => setForm({ ...form, year: Number(e.target.value) })}
+                        />
+                        <NumberField
+                            data-magnetic="true"
+                            label="Order"
+                            value={form.order}
+                            onChange={(e) => setForm({ ...form, order: Number(e.target.value) })}
+                        />
                     </div>
                     <TextField
+                        data-magnetic="true"
                         label="Icon (emoji or image URL)"
                         value={form.icon}
-                        onChange={e => setForm({ ...form, icon: e.target.value })}
+                        onChange={(e) => setForm({ ...form, icon: e.target.value })}
                     />
                     <div className="flex justify-end gap-2 pt-2">
                         <button
+                            data-magnetic="true"
                             onClick={() => setIsOpen(false)}
                             className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                             Cancel
                         </button>
                         <button
+                            data-magnetic="true"
                             onClick={handleSave}
                             disabled={createSkill.isPending || updateSkill.isPending}
                             className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">

@@ -57,7 +57,7 @@ export default function AdminPanel() {
                 <BackgroundBlobs />
 
                 <div className="relative z-10 flex">
-                    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/70 bg-white/70 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-900/70 md:flex">
+                    <aside className="sticky top-0 flex max-md:hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200/70 bg-white/70 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-900/70">
                         <AdminSidebar active={section} onChange={setSection} />
                     </aside>
 
@@ -107,6 +107,7 @@ export default function AdminPanel() {
                             </div>
 
                             <Link
+                                data-magnetic="true"
                                 href="/"
                                 target="_blank"
                                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">

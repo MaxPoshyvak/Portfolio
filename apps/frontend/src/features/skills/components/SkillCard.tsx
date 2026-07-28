@@ -42,7 +42,8 @@ export default function SkillCard({ skill }: { skill: Skill }) {
                             <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                                 {skill.name}
                             </h3>
-                            <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${category.badge}`}>
+                            <span
+                                className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${category.badge}`}>
                                 {category.label}
                             </span>
                         </div>

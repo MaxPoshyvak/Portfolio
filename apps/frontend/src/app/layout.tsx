@@ -4,6 +4,13 @@ import './globals.css';
 import AdminEasterEgg from '@/components/shared/AdminEasterEgg';
 import Terminal from '@/components/shared/Terminal';
 import StickyCursor from '@/components/ui/StickyCursor';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Max Poshyvak — Full-Stack Developer',
+    description:
+        'Portfolio of Maksym Poshyvak, Full-Stack Developer specializing in Next.js, TypeScript, and modern web technologies.',
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (

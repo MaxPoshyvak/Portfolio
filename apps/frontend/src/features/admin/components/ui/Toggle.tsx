@@ -10,6 +10,7 @@ interface ToggleProps {
 export default function Toggle({ checked, onChange, label, disabled }: ToggleProps) {
     return (
         <button
+            data-magnetic="true"
             type="button"
             role="switch"
             aria-checked={checked}
