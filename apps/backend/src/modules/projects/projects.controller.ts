@@ -11,11 +11,20 @@ import { JwtAuthGuard } from 'src/common/guards/jwtauth.guard';
 export class ProjectsController {
     constructor(private readonly projectsService: ProjectsService) {}
 
-    @Post('sync')
+    @Post('sync/new')
     @Roles(Role.ADMIN)
     @UseGuards(JwtAuthGuard, RolesGuard)
-    syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
-        return this.projectsService.syncProjects();
+    syncNewProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
+        return this.projectsService.syncNewProjects();
+    }
+
+    @Post('sync/:githubId')
+    @Roles(Role.ADMIN)
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    syncProjectByGithubId(
+        @Param('githubId') githubId: string,
+    ): Promise<SuccessResponse<Project> | ErrorResponse> {
+        return this.projectsService.syncProjectByGithubId(Number(githubId));
     }
 
     @Get()

@@ -18,7 +18,13 @@ export class AdminService {
     }
 
     static async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
-        return apiClient<SyncProjectsResponse>('/projects/sync', {
+        return apiClient<SyncProjectsResponse>('/projects/sync/new', {
+            method: 'POST',
+        });
+    }
+
+    static async syncProjectByGithubId(githubId: number): Promise<SuccessResponse<Project> | ErrorResponse> {
+        return apiClient<Project>(`/projects/sync/${githubId}`, {
             method: 'POST',
         });
     }

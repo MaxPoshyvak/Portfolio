@@ -9,7 +9,7 @@ import Modal from '../ui/Modal';
 import Toggle from '../ui/Toggle';
 import { TextField, TextArea, NumberField, CheckboxField } from '../ui/Field';
 import { useGetProjectsAdmin } from '@/features/admin/hooks/useAdmin';
-import { useEditProject, useSyncProjects } from '../../hooks/useAdmin';
+import { useEditProject, useSyncProjects, useSyncProject } from '../../hooks/useAdmin';
 import { useToast } from '../ui/Toast';
 import { Project } from '@my-app/database';
 import { UpdateProjectDTO } from '@my-app/types';
@@ -163,10 +163,12 @@ export default function ProjectsSection() {
     const { data: projects, isLoading } = useGetProjectsAdmin();
     const editProject = useEditProject();
     const sync = useSyncProjects();
+    const syncProject = useSyncProject();
     const { notify } = useToast();
 
     const [editing, setEditing] = useState<Project | null>(null);
     const [form, setForm] = useState<ProjectForm | null>(null);
+    const [confirmSync, setConfirmSync] = useState(false);
 
     const openEditor = (project: Project) => {
         setEditing(project);
@@ -190,8 +192,23 @@ export default function ProjectsSection() {
             const res = await sync.mutateAsync();
             if ('data' in res && res.data) {
                 const { created, updated, skipped } = res.data;
-                notify(`Synced — ${created} created, ${updated} updated, ${skipped} skipped`, 'success');
+                notify(`Synced — ${created} created`);
             }
+        } catch (err) {
+            notify(err instanceof Error ? err.message : 'Sync failed', 'error');
+        }
+    };
+
+    const handleConfirmSync = async () => {
+        if (!editing?.githubId) return;
+        try {
+            const res = await syncProject.mutateAsync({ githubId: editing.githubId });
+            if ('data' in res && res.data) {
+                setEditing(res.data);
+                setForm(toForm(res.data));
+            }
+            notify('Project synced from GitHub', 'success');
+            setConfirmSync(false);
         } catch (err) {
             notify(err instanceof Error ? err.message : 'Sync failed', 'error');
         }
@@ -240,7 +257,7 @@ export default function ProjectsSection() {
                     disabled={sync.isPending}
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
                     <RefreshCw className={`h-4 w-4 ${sync.isPending ? 'animate-spin' : ''}`} />
-                    {sync.isPending ? 'Syncing…' : 'Sync from GitHub'}
+                    {sync.isPending ? 'Syncing…' : 'Sync new GitHub projects'}
                 </button>
             </div>
 
@@ -275,6 +292,30 @@ export default function ProjectsSection() {
             <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit project">
                 {form && (
                     <div className="space-y-4">
+                        {editing?.githubId != null && (
+                            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                            GitHub sync
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                            Refresh name, description, language, stars &amp; link from the live
+                                            repository.
+                                        </p>
+                                    </div>
+                                    <button
+                                        data-magnetic="true"
+                                        type="button"
+                                        onClick={() => setConfirmSync(true)}
+                                        className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-3.5 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg">
+                                        <RefreshCw className="h-4 w-4" />
+                                        Sync from GitHub
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                         <TextField
                             data-magnetic="true"
                             label="Name"
@@ -363,6 +404,30 @@ export default function ProjectsSection() {
                         </div>
                     </div>
                 )}
+            </Modal>
+
+            <Modal open={confirmSync} onClose={() => setConfirmSync(false)} title="Sync from GitHub?">
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    This will overwrite the project&apos;s GitHub-derived fields (name, description, language,
+                    stars and repository link) with the live data from the connected repository. Custom edits
+                    such as the description override, tags, cover image and visibility will be kept. Continue?
+                </p>
+                <div className="mt-6 flex justify-end gap-2">
+                    <button
+                        data-magnetic="true"
+                        onClick={() => setConfirmSync(false)}
+                        className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                        Cancel
+                    </button>
+                    <button
+                        data-magnetic="true"
+                        onClick={handleConfirmSync}
+                        disabled={syncProject.isPending}
+                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                        <RefreshCw className={`h-4 w-4 ${syncProject.isPending ? 'animate-spin' : ''}`} />
+                        {syncProject.isPending ? 'Syncing…' : 'Confirm sync'}
+                    </button>
+                </div>
             </Modal>
         </div>
     );

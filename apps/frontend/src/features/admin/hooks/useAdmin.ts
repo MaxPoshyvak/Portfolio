@@ -22,6 +22,17 @@ export const useSyncProjects = () => {
     });
 };
 
+export const useSyncProject = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ githubId }: { githubId: number }) => AdminService.syncProjectByGithubId(githubId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projects-admin'] });
+            queryClient.invalidateQueries({ queryKey: ['projects'] });
+        },
+    });
+};
+
 export const useEditProject = () => {
     const queryClient = useQueryClient();
     return useMutation({

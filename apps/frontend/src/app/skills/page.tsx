@@ -10,6 +10,7 @@ import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import CategoryFilter, { FilterValue } from '@/features/skills/components/CategoryFilter';
 import SkillsGrid from '@/features/skills/components/SkillsGrid';
 import SkillsSection from '@/features/skills/components/SkillsSection';
+import SkillsShowcase from '@/features/skills/components/showcase/SkillsShowcase';
 import { SKILL_CATEGORIES } from '@/features/skills/components/categories';
 
 export default function SkillsPage() {
@@ -46,7 +47,6 @@ export default function SkillsPage() {
             <Header />
             <BackgroundBlobs />
 
-            <PageTransition>
                 <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
                     {/* Heading */}
                     <Reveal direction="up" className="text-center mb-12">
@@ -73,12 +73,26 @@ export default function SkillsPage() {
                         </p>
                     </Reveal>
 
-                    {/* Filter */}
-                    {skills && skills.length > 0 && (
-                        <Reveal direction="up" delay={0.1}>
-                            <CategoryFilter active={filter} counts={counts} onChange={setFilter} />
+                    {/* Animated journey — pinned scrollytelling on desktop, stacked on mobile */}
+                    {skills && skills.length > 0 && <SkillsShowcase skills={skills} />}
+
+                    <PageTransition>
+                    <div className="mt-24">
+                        <Reveal direction="up" className="text-center mb-12">
+                            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                                Browse the{' '}
+                                <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                                    full toolbox
+                                </span>
+                            </h2>
                         </Reveal>
-                    )}
+
+                        {/* Filter */}
+                        {skills && skills.length > 0 && (
+                            <Reveal direction="up" delay={0.1}>
+                                <CategoryFilter active={filter} counts={counts} onChange={setFilter} />
+                            </Reveal>
+                        )}
 
                     {/* Loading */}
                     {isLoading && (
@@ -118,8 +132,9 @@ export default function SkillsPage() {
                             {filter === 'all' ? <SkillsSection skills={filtered} /> : <SkillsGrid skills={filtered} />}
                         </Reveal>
                     )}
+                    </div>
+                </PageTransition>
                 </main>
-            </PageTransition>
         </div>
     );
 }

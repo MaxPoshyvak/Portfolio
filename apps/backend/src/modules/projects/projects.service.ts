@@ -3,8 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import { Project } from '@my-app/database';
 import { ErrorResponse, SuccessResponse, UpdateProjectDTO, SyncProjectsResponse } from '@my-app/types';
-import { Octokit } from 'octokit';
+import { Octokit, RestEndpointMethodTypes } from '@octokit/rest';
 import { env } from 'src/config/env';
+
+type GithubReposResponse = RestEndpointMethodTypes['repos']['listForAuthenticatedUser']['response']['data'];
 
 @Injectable()
 export class ProjectsService {
@@ -35,20 +37,21 @@ export class ProjectsService {
         }
     }
 
-    async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
+    private async getGithubRepos(): Promise<SuccessResponse<GithubReposResponse> | ErrorResponse> {
         const octokit = new Octokit({
             auth: env.GITHUB_TOKEN,
         });
 
-        // 1. Отримуємо дані з GitHub
-        let githubRepos = [];
         try {
             const { data } = await octokit.rest.repos.listForAuthenticatedUser({
                 visibility: 'public',
                 sort: 'updated',
                 per_page: 100,
             });
-            githubRepos = data;
+            return {
+                success: true,
+                data,
+            };
         } catch (error) {
             console.error('Помилка при отриманні даних з GitHub:', error);
             return {
@@ -56,21 +59,24 @@ export class ProjectsService {
                 error: 'Failed to fetch data from GitHub',
             };
         }
+    }
 
-        // 2. Отримуємо всі існуючі проєкти з нашої бази даних
-        // Припускаю, що this.findAll() повертає масив проєктів через Prisma
+    async syncNewProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
         const currentProjects = await this.prisma.project.findMany();
 
-        // Створюємо Map для швидкого пошуку проєкту за githubId (O(1) замість O(N) у циклі)
         const dbProjectsMap = new Map(currentProjects.map((project) => [project.githubId, project]));
 
-        const stats = { created: 0, updated: 0, skipped: 0 };
+        const stats = { created: 0 };
 
-        // 3. Проходимося по кожному проєкту з GitHub і застосовуємо логіку
+        const githubReposResponse = await this.getGithubRepos();
+        if (!githubReposResponse.success) {
+            return githubReposResponse;
+        }
+        const githubRepos = githubReposResponse.data;
+
         for (const repo of githubRepos) {
             const existingProject = dbProjectsMap.get(repo.id);
 
-            // Готуємо поля, які ми контролюємо через GitHub
             const githubDataToSave = {
                 name: repo.name,
                 githubUrl: repo.html_url,
@@ -81,7 +87,6 @@ export class ProjectsService {
             };
 
             if (!existingProject) {
-                // Проєкту немає в БД -> СТВОРЮЄМО
                 await this.prisma.project.create({
                     data: {
                         githubId: repo.id,
@@ -89,36 +94,47 @@ export class ProjectsService {
                     },
                 });
                 stats.created++;
-            } else {
-                // Проєкт є в БД -> ПЕРЕВІРЯЄМО ЧИ Є ЗМІНИ
-                // Порівнюємо кожне поле
-                const hasChanges =
-                    existingProject.name !== githubDataToSave.name ||
-                    existingProject.githubUrl !== githubDataToSave.githubUrl ||
-                    existingProject.description !== githubDataToSave.description ||
-                    existingProject.language !== githubDataToSave.language ||
-                    existingProject.stars !== githubDataToSave.stars ||
-                    existingProject.projectUrl !== githubDataToSave.projectUrl;
-
-                if (hasChanges) {
-                    // Дані відрізняються -> ОНОВЛЮЄМО
-                    await this.prisma.project.update({
-                        where: { githubId: repo.id },
-                        data: githubDataToSave,
-                    });
-                    stats.updated++;
-                } else {
-                    // Дані ідентичні -> ПРОПУСКАЄМО
-                    stats.skipped++;
-                }
             }
         }
 
-        console.log('Синхронізація завершена:', stats);
+        console.log('Stats:', stats);
         return {
             success: true,
             data: stats,
-            message: 'Sync completed successfully',
+            message: 'All new projects have been synchronized successfully.',
+        };
+    }
+
+    async syncProjectByGithubId(githubId: number): Promise<SuccessResponse<Project> | ErrorResponse> {
+        const githubReposResponse = await this.getGithubRepos();
+        if (!githubReposResponse.success) {
+            return githubReposResponse;
+        }
+        const githubRepos = githubReposResponse.data;
+        const project = githubRepos.find((repo) => repo.id === githubId);
+        if (!project) {
+            return {
+                success: false,
+                error: 'Project not found',
+            };
+        }
+        const githubDataToSave = {
+            name: project.name,
+            githubUrl: project.html_url,
+            description: project.description,
+            language: project.language,
+            stars: project.stargazers_count || 0,
+            projectUrl: project.homepage,
+        };
+        const updatedProject = await this.prisma.project.update({
+            where: { githubId: project.id },
+            data: {
+                ...githubDataToSave,
+            },
+        });
+        return {
+            success: true,
+            data: updatedProject,
         };
     }
 

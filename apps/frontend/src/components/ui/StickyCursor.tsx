@@ -80,7 +80,7 @@ export default function StickyCursor() {
         <>
             {/* --- 1. РАМКА --- */}
             <motion.div
-                className={`fixed top-0 left-0 pointer-events-none z-[9998] border bg-transparent ${
+                className={`fixed top-0 left-0 pointer-events-none z-[99998] border bg-transparent ${
                     isHovered
                         ? // НАВЕДЕНО НА КНОПКУ:
                           // Світла тема: темно-сіра рамка (border-slate-500/40)
@@ -106,7 +106,7 @@ export default function StickyCursor() {
 
             {/* --- 2. ТОЧКА --- */}
             <motion.div
-                className="fixed top-0 left-0 pointer-events-none z-[9999] bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(168,85,247,0.7)]"
+                className="fixed top-0 left-0 pointer-events-none z-[99999] bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_0_10px_rgba(168,85,247,0.7)]"
                 style={{
                     x: mouseXSpring,
                     y: mouseYSpring,
