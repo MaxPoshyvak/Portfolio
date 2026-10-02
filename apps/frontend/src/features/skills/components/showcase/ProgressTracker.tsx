@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { LEVELS } from './levels';
 
 export default function ProgressTracker({
@@ -13,48 +13,101 @@ export default function ProgressTracker({
     progress: MotionValue<number>;
     onJump: (i: number) => void;
 }) {
+    const currentMeta = LEVELS[activeLevel] || LEVELS[0];
     const fill = useTransform(progress, [0, 1], ['0%', '100%']);
 
     return (
-        <div className="absolute right-6 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
-            <div className="relative flex flex-col gap-10">
-                <div className="absolute bottom-3 left-1/2 top-3 w-0.5 -translate-x-1/2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+        <aside aria-label="Skills navigation" className="pointer-events-auto absolute right-6 top-1/2 z-30 hidden -translate-y-1/2 lg:flex flex-col items-end gap-3">
+            {/* Dynamic Island Floating Glass Pill */}
+            <div className="relative flex flex-col gap-1 rounded-3xl bg-white/70 dark:bg-slate-900/70 p-2.5 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 shadow-[0_16px_40px_-8px_rgba(0,0,0,0.12)] dark:shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)] transition-all duration-300">
+                {/* Continuous progress track rail */}
+                <div className="absolute right-4 top-5 bottom-5 w-1 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
                     <motion.div
                         style={{ height: fill }}
-                        className="w-full bg-gradient-to-b from-indigo-500 via-purple-500 to-pink-500"
+                        className="w-full bg-gradient-to-b from-sky-400 via-purple-500 to-pink-500 rounded-full"
                     />
                 </div>
 
                 {LEVELS.map((lvl, i) => {
-                    const done = i < activeLevel;
                     const active = i === activeLevel;
+                    const done = i < activeLevel;
+
                     return (
                         <button
                             key={lvl.id}
                             type="button"
                             onClick={() => onJump(i)}
-                            aria-label={lvl.title}
-                            className="group relative z-10 flex items-center">
-                            <span
-                                className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-all duration-300 ${
-                                    active
-                                        ? `scale-125 border-transparent bg-gradient-to-br ${lvl.accent}`
-                                        : done
-                                          ? `border-transparent bg-gradient-to-br ${lvl.accent}`
-                                          : 'border-slate-300 bg-white dark:border-white/20 dark:bg-slate-900'
-                                }`}>
-                                {done && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
-                            </span>
-                            <span
-                                className={`pointer-events-none absolute right-7 whitespace-nowrap rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 opacity-0 backdrop-blur-md transition-opacity duration-200 dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 ${
-                                    active ? 'opacity-100' : 'group-hover:opacity-100'
-                                }`}>
-                                {lvl.title}
-                            </span>
+                            aria-label={`Jump to ${lvl.title}`}
+                            className={`group relative flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 text-left transition-all duration-300 ${
+                                active
+                                    ? 'bg-slate-900/5 dark:bg-white/10 shadow-sm'
+                                    : 'hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.05]'
+                            }`}>
+                            {/* Text Info (appears on active or hover) */}
+                            <div className="flex flex-col pr-3">
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        className={`font-mono text-[10px] font-bold tracking-wider transition-colors duration-200 ${
+                                            active
+                                                ? 'text-indigo-600 dark:text-violet-400'
+                                                : 'text-slate-400 dark:text-slate-500'
+                                        }`}>
+                                        0{lvl.id}
+                                    </span>
+                                    <span
+                                        className={`text-xs font-semibold tracking-tight transition-colors duration-200 ${
+                                            active
+                                                ? 'text-slate-900 dark:text-white font-bold'
+                                                : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200'
+                                        }`}>
+                                        {lvl.title.split('&')[0]}
+                                    </span>
+                                </div>
+
+                                {active && (
+                                    <motion.span
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        className="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                                        {lvl.specLabel}: <strong className="text-slate-700 dark:text-slate-200">{lvl.specMetric}</strong>
+                                    </motion.span>
+                                )}
+                            </div>
+
+                            {/* Node Indicator Dot */}
+                            <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center">
+                                <span
+                                    className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+                                        active
+                                            ? `scale-125 bg-gradient-to-br ${lvl.accent} shadow-md shadow-indigo-500/50`
+                                            : done
+                                            ? 'bg-slate-400 dark:bg-slate-500'
+                                            : 'bg-slate-300 dark:bg-slate-700'
+                                    }`}
+                                />
+                                {active && (
+                                    <motion.span
+                                        layoutId="island-active-ring"
+                                        className="absolute inset-0 rounded-full border border-indigo-500/40 dark:border-violet-400/40 animate-ping opacity-60"
+                                    />
+                                )}
+                            </div>
                         </button>
                     );
                 })}
             </div>
-        </div>
+
+            {/* Micro HUD Status pill */}
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 dark:bg-slate-900/70 px-3.5 py-1.5 backdrop-blur-xl border border-slate-200/60 dark:border-white/10 shadow-sm text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <Sparkles className="h-3 w-3 text-indigo-500 dark:text-violet-400 animate-pulse" />
+                <span>
+                    Stage {activeLevel + 1} of {LEVELS.length}
+                </span>
+                <span className="text-slate-300 dark:text-slate-700">|</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                    {currentMeta.specMetric}
+                </span>
+            </div>
+        </aside>
     );
 }

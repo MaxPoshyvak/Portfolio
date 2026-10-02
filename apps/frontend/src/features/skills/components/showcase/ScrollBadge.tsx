@@ -21,23 +21,34 @@ export default function ScrollBadge({
 }) {
     const seg = 1 / 4;
     const segStart = levelIndex * seg;
-    // Compress the reveal window into the first ~70% of the segment, so every
-    // badge appears before the level's UI starts to fade out for the slide.
-    const span = seg * 0.7;
+    // Distribute badges smoothly in the initial 65% of the level segment
+    const span = seg * 0.65;
     const step = span / Math.max(total, 1);
     const start = segStart + index * step;
-    const reveal = start + step * 0.5;
+    const reveal = start + step * 0.6;
 
-    const o = useTransform(progress, [start, reveal], [0, 1]);
-    const y = useTransform(progress, [start, reveal], [44, 0]);
-    const sc = useTransform(progress, [start, reveal], [0.6, 1]);
+    const rawOpacity = useTransform(progress, [start, reveal], [0, 1], { clamp: true });
+    const rawY = useTransform(progress, [start, reveal], [36, 0], { clamp: true });
+    const rawScale = useTransform(progress, [start, reveal], [0.82, 1], { clamp: true });
+    const rawRotateX = useTransform(progress, [start, reveal], [14, 0], { clamp: true });
 
-    const opacity = useSpring(o, { stiffness: 130, damping: 22, mass: 0.6 });
-    const yp = useSpring(y, { stiffness: 130, damping: 22, mass: 0.6 });
-    const scale = useSpring(sc, { stiffness: 160, damping: 18, mass: 0.5 });
+    // Apple-tuned spring physics for fluid responsiveness
+    const opacity = useSpring(rawOpacity, { stiffness: 220, damping: 24, mass: 0.5 });
+    const y = useSpring(rawY, { stiffness: 220, damping: 24, mass: 0.5 });
+    const scale = useSpring(rawScale, { stiffness: 260, damping: 22, mass: 0.4 });
+    const rotateX = useSpring(rawRotateX, { stiffness: 200, damping: 24 });
 
     return (
-        <motion.div style={{ opacity, y: yp, scale }}>
+        <motion.div
+            style={{
+                opacity,
+                y,
+                scale,
+                rotateX,
+                perspective: 1000,
+                transformStyle: 'preserve-3d',
+            }}
+            className="will-change-transform">
             <SkillBadge skill={skill} accent={accent} />
         </motion.div>
     );
