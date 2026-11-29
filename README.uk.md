@@ -1,5 +1,6 @@
 # 🚀 Full-Stack Developer Portfolio
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://portfolio-frontend-olive-alpha.vercel.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-App_Router-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
@@ -14,18 +15,13 @@
 
 ## 📸 Демо
 
-> [!NOTE]
-> Додайте сюди посилання на live-деплой та запис інтерфейсу (`docs/demo.gif` або скриншоти) після публікації проєкту.
+[![Portfolio Preview](cover-img.png)](https://portfolio-frontend-olive-alpha.vercel.app/)
 
-<!--
-![Portfolio Demo](docs/demo.gif)
-🔗 **[Live Demo](https://your-domain.com)** · 📚 **[API Docs (Swagger)](http://localhost:4000/api-docs)**
--->
+🔗 **[Live Demo](https://portfolio-frontend-olive-alpha.vercel.app/)** · 📚 **Локальний Swagger UI:** `http://localhost:4000/api-docs`
 
-- 📚 **Локальна Swagger-документація API:** `http://localhost:4000/api-docs`
-- 💡 **Приховані інтерактивні фічі (спробуйте після запуску):**
-  - Натисніть `` ` `` (тильда/зворотний апостроф) у будь-якому місці, щоб відкрити **Dev Mode Terminal**, і введіть `help`, `whoami`, `ls projects` або `ask <питання>`.
-  - Введіть слово `admin` з клавіатури (або команду `admin` у терміналі), щоб активувати **CRT Matrix easter egg** для входу в адмінку.
+- 💡 **Інтерактивні фічі:**
+  - Натисніть `` ` `` у будь-якому місці, щоб відкрити **Dev Mode Terminal**, і спробуйте `help`, `whoami`, `ls projects` або `ask <питання>`.
+  - Введіть `admin` з клавіатури (або в терміналі), щоб активувати **CRT Matrix вхід в адмінку**.
 
 ---
 
@@ -157,10 +153,10 @@ bun run build   # Повна збірка застосунків і спільн
 ```
 
 ### Roadmap
+- [x] Деплой фронтенду на Vercel ([portfolio-frontend-olive-alpha.vercel.app](https://portfolio-frontend-olive-alpha.vercel.app/))
 - [ ] Додати шаблони `.env.example` та `docker-compose.yml` для швидкого запуску Postgres + API
 - [ ] Покрити критичні модулі тестами (NestJS Jest + Playwright E2E)
 - [ ] Налаштувати GitHub Actions CI для автоматичного `lint` і `build`
-- [ ] Задеплоїти продакшн-версію (Frontend — Vercel, Backend + PostgreSQL — Railway/VPS) та додати live-скриншоти
 
 ---
 
