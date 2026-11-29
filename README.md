@@ -1,6 +1,5 @@
 # 🚀 Full-Stack Developer Portfolio
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://portfolio-frontend-olive-alpha.vercel.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-App_Router-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
@@ -13,15 +12,20 @@ An interactive full-stack developer portfolio built as a **Turborepo + Bun** mon
 
 ---
 
-## 📸 Live Preview
+## 📸 Demo
 
-[![Portfolio Preview](cover-img.png)](https://portfolio-frontend-olive-alpha.vercel.app/)
+> [!NOTE]
+> Add your production URL and a recorded walkthrough (`docs/demo.gif` or screenshots) here once deployed.
 
-🔗 **[Live Demo](https://portfolio-frontend-olive-alpha.vercel.app/)** · 📚 **Local Swagger API Docs:** `http://localhost:4000/api-docs`
+<!--
+![Portfolio Demo](docs/demo.gif)
+🔗 **[Live Demo](https://your-domain.com)** · 📚 **[API Docs (Swagger)](http://localhost:4000/api-docs)**
+-->
 
-- 💡 **Interactive Easter Eggs:**
+- 📚 **Local Swagger API Docs:** `http://localhost:4000/api-docs`
+- 💡 **Try the hidden interactions locally:**
   - Press `` ` `` (backtick) anywhere to open the **Dev Mode Terminal**, then run `help`, `whoami`, `ls projects`, or `ask <your question>`.
-  - Type `admin` anywhere on the page (or inside the terminal) to trigger the **CRT Matrix admin portal**.
+  - Type `admin` anywhere on the page (or inside the terminal) to trigger the **CRT Matrix login easter egg**.
 
 ---
 
@@ -153,10 +157,10 @@ bun run build   # Build all apps and shared packages via Turborepo
 ```
 
 ### Roadmap
-- [x] Deploy frontend to Vercel ([portfolio-frontend-olive-alpha.vercel.app](https://portfolio-frontend-olive-alpha.vercel.app/))
 - [ ] Add `.env.example` templates and `docker-compose.yml` for one-command Postgres + API setup
 - [ ] Add unit & integration test suites (NestJS Jest + Playwright E2E)
 - [ ] Set up GitHub Actions CI for automated lint & build checks
+- [ ] Deploy production builds (Frontend on Vercel, Backend + PostgreSQL on Railway/VPS) and attach live demo media
 
 ---
 
