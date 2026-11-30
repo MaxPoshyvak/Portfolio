@@ -36,11 +36,8 @@ function ScrollHint({ progress }: { progress: MotionValue<number> }) {
     );
 }
 
-export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
-    const groups = groupByLevel(skills ?? []);
+function SkillsShowcaseDesktop({ groups }: { groups: Skill[][] }) {
     const sectionRef = useRef<HTMLDivElement>(null);
-    const isDesktop = useMediaQuery('(min-width: 1024px)');
-    const reduce = useReducedMotion();
     const { scrollYProgress } = useScroll({
         target: sectionRef,
         offset: ['start start', 'end end'],
@@ -49,7 +46,7 @@ export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
 
     useMotionValueEvent(scrollYProgress, 'change', (v) => {
         const idx = Math.min(LEVEL_COUNT - 1, Math.max(0, Math.floor((v + 0.05) * LEVEL_COUNT)));
-        setActiveLevel(idx);
+        setActiveLevel((prev) => (prev === idx ? prev : idx));
     });
 
     const handleJump = (i: number) => {
@@ -58,12 +55,6 @@ export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
         const top = el.offsetTop + (i / LEVEL_COUNT) * el.offsetHeight + 10;
         window.scrollTo({ top, behavior: 'smooth' });
     };
-
-    if (!skills || skills.length === 0) return null;
-
-    if (!isDesktop || reduce) {
-        return <ShowcaseMobile groups={groups} />;
-    }
 
     return (
         <section
@@ -78,6 +69,8 @@ export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
                         meta={LEVELS[i]}
                         index={i}
                         skills={sk}
+                        isActive={i === activeLevel}
+                        isNear={Math.abs(i - activeLevel) <= 1}
                     />
                 ))}
                 <ProgressTracker activeLevel={activeLevel} progress={scrollYProgress} onJump={handleJump} />
@@ -85,4 +78,19 @@ export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
             </div>
         </section>
     );
+}
+
+export default function SkillsShowcase({ skills }: { skills: Skill[] }) {
+    const isDesktop = useMediaQuery('(min-width: 1024px)');
+    const reduce = useReducedMotion();
+
+    if (!skills || skills.length === 0) return null;
+
+    const groups = groupByLevel(skills);
+
+    if (!isDesktop || reduce) {
+        return <ShowcaseMobile groups={groups} />;
+    }
+
+    return <SkillsShowcaseDesktop groups={groups} />;
 }

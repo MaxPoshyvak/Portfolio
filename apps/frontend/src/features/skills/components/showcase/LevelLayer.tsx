@@ -13,11 +13,15 @@ export default function LevelLayer({
     meta,
     index,
     skills,
+    isActive = true,
+    isNear = true,
 }: {
     progress: MotionValue<number>;
     meta: LevelMeta;
     index: number;
     skills: Skill[];
+    isActive?: boolean;
+    isNear?: boolean;
 }) {
     const seg = 1 / 4;
     const enter = index * seg;
@@ -50,7 +54,7 @@ export default function LevelLayer({
     const finale = useTransform(progress, [0.86, 0.94], [0, 1]);
 
     return (
-        <div className="absolute inset-0 select-none">
+        <div className={`absolute inset-0 select-none ${isNear ? '' : 'invisible pointer-events-none'}`}>
             {/* High-Tech Silicon & Lighting Stage */}
             <AppleStage
                 variant={meta.scene}
@@ -58,6 +62,7 @@ export default function LevelLayer({
                 glow={meta.glow}
                 progress={progress}
                 levelIndex={index}
+                isActive={isActive}
             />
 
             {/* Apple Keynote Stage Content */}

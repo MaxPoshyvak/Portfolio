@@ -7,12 +7,12 @@ import TiltCard from '@/components/ui/TitlCard';
 import Link from 'next/link';
 import { Radio } from 'lucide-react';
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({ project, priority = false }: { project: Project; priority?: boolean }) {
     const description = project.customDesc ?? project.description ?? 'No description provided.';
 
     return (
         <TiltCard className="flex flex-col h-full">
-            <div className="group relative flex flex-col h-full w-full rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+            <div className="group relative flex flex-col h-full w-full rounded-3xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-transform duration-300 overflow-hidden contain-card">
                 {/* Cover / gradient header */}
                 <div className="relative h-40 w-full shrink-0 overflow-hidden bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500">
                     {project.coverImage ? (
@@ -21,7 +21,9 @@ export default function ProjectCard({ project }: { project: Project }) {
                             alt={project.name}
                             width={400}
                             height={160}
-                            className="h-full w-full object-cover   rounded-t-[20px]"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                            priority={priority}
+                            className="h-full w-full object-cover rounded-t-[20px]"
                         />
                     ) : (
                         <div className="absolute inset-0 flex items-center justify-center opacity-30">

@@ -19,13 +19,13 @@ export default function SkillBadge({
         <div
             style={style}
             className={`group relative inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 
-            bg-white/70 dark:bg-slate-900/60 backdrop-blur-2xl 
+            bg-white/85 dark:bg-slate-900/80 
             border border-slate-200/70 dark:border-white/10 
             shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.35)] 
             hover:shadow-[0_12px_28px_-6px_rgba(99,102,241,0.2)] dark:hover:shadow-[0_12px_28px_-6px_rgba(168,85,247,0.3)]
             hover:border-indigo-400/50 dark:hover:border-violet-400/40 
             hover:-translate-y-1 hover:scale-[1.03]
-            transition-all duration-300 ease-out select-none cursor-default ${className}`}>
+            transition-transform duration-300 ease-out select-none cursor-default ${className}`}>
             {/* Top rim specular highlight sheen */}
             <div className="pointer-events-none absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/25 to-transparent" />
 

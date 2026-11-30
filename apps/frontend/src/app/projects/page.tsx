@@ -4,16 +4,11 @@ import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
 import Reveal from '@/components/ui/Reveal';
 import PageTransition from '@/components/ui/PageTransition';
-import { useTheme } from '@/hooks/useTheme';
 import { useGetProjects } from '@/features/projects/hooks/useProjects';
 import ProjectsGrid from '@/features/projects/components/ProjectsGrid';
-import { Project } from '@my-app/database';
 
 export default function ProjectsPage() {
-    const { theme, toggleTheme, mounted } = useTheme();
     const { data: projects, isLoading, isError, error } = useGetProjects();
-
-    if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">

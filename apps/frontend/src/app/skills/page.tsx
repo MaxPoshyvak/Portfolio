@@ -5,7 +5,6 @@ import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
 import Reveal from '@/components/ui/Reveal';
 import PageTransition from '@/components/ui/PageTransition';
-import { useTheme } from '@/hooks/useTheme';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import CategoryFilter, { FilterValue } from '@/features/skills/components/CategoryFilter';
 import SkillsGrid from '@/features/skills/components/SkillsGrid';
@@ -14,7 +13,6 @@ import SkillsShowcase from '@/features/skills/components/showcase/SkillsShowcase
 import { SKILL_CATEGORIES } from '@/features/skills/components/categories';
 
 export default function SkillsPage() {
-    const { mounted } = useTheme();
     const { data: skills, isLoading, isError, error } = useGetSkills();
     const [filter, setFilter] = useState<FilterValue>('all');
 
@@ -40,7 +38,7 @@ export default function SkillsPage() {
         return skills.filter((s) => s.category === filter);
     }, [skills, filter]);
 
-    if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
+    const hasShowcase = Boolean(skills && skills.length > 0);
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
@@ -78,6 +76,7 @@ export default function SkillsPage() {
 
                     <PageTransition>
                     <div className="mt-24">
+                    <div className={hasShowcase ? 'cv-toolbox-section px-10 -mx-10 py-10 -my-10' : ''}>
                         <Reveal direction="up" className="text-center mb-12">
                             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                                 Browse the{' '}
@@ -132,6 +131,7 @@ export default function SkillsPage() {
                             {filter === 'all' ? <SkillsSection skills={filtered} /> : <SkillsGrid skills={filtered} />}
                         </Reveal>
                     )}
+                    </div>
                     </div>
                 </PageTransition>
                 </main>
