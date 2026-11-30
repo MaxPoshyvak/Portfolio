@@ -10,13 +10,34 @@ interface AppleStageProps {
     glow: string;
     progress: MotionValue<number>;
     levelIndex: number;
+    isActive?: boolean;
+    staticMode?: boolean;
     className?: string;
 }
+
+const GLOW_RADIALS: Record<LevelMeta['scene'], string> = {
+    interface:
+        'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.16) 40%, rgba(139, 92, 246, 0) 70%)',
+    room:
+        'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.16) 40%, rgba(139, 92, 246, 0) 70%)',
+    fullstack:
+        'radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(168, 85, 247, 0.16) 40%, rgba(217, 70, 239, 0) 70%)',
+    desk:
+        'radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(168, 85, 247, 0.16) 40%, rgba(217, 70, 239, 0) 70%)',
+    data:
+        'radial-gradient(circle, rgba(217, 70, 239, 0.24) 0%, rgba(236, 72, 153, 0.16) 40%, rgba(244, 63, 94, 0) 70%)',
+    server:
+        'radial-gradient(circle, rgba(217, 70, 239, 0.24) 0%, rgba(236, 72, 153, 0.16) 40%, rgba(244, 63, 94, 0) 70%)',
+    cloud:
+        'radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(217, 70, 239, 0.16) 40%, rgba(236, 72, 153, 0) 70%)',
+    network:
+        'radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(217, 70, 239, 0.16) 40%, rgba(236, 72, 153, 0) 70%)',
+};
 
 /* ----------------- Sub-scenes per level ----------------- */
 
 /** Scene 1: Modern Web & Responsive Viewport Matrix */
-function InterfaceScene({ gradId }: { gradId: string }) {
+function InterfaceScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
     return (
         <g className="transition-opacity duration-700">
             {/* Ambient responsive coordinate grid */}
@@ -67,7 +88,7 @@ function InterfaceScene({ gradId }: { gradId: string }) {
 
             {/* Animated Laser Scan line wrapped in motion group */}
             <motion.g
-                animate={{ y: [0, 310, 0] }}
+                animate={isActive ? { y: [0, 310, 0] } : undefined}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}>
                 <line
                     x1="330"
@@ -92,7 +113,7 @@ function InterfaceScene({ gradId }: { gradId: string }) {
 }
 
 /** Scene 2: High-Speed Full-Stack Engine & Reactive Bus */
-function FullStackScene({ gradId }: { gradId: string }) {
+function FullStackScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
     return (
         <g className="transition-opacity duration-700">
             {/* Dual Processing Silicon Dies */}
@@ -161,7 +182,7 @@ function FullStackScene({ gradId }: { gradId: string }) {
             ].map((pkt, i) => (
                 <motion.g
                     key={i}
-                    animate={{ x: [0, 160] }}
+                    animate={isActive ? { x: [0, 160] } : undefined}
                     transition={{ duration: pkt.dur, repeat: Infinity, delay: pkt.delay, ease: 'easeInOut' }}>
                     <circle cx={520} cy={pkt.y} r={5} fill={`url(#${gradId})`} />
                 </motion.g>
@@ -171,7 +192,7 @@ function FullStackScene({ gradId }: { gradId: string }) {
 }
 
 /** Scene 3: Silicon Data Engine & Cryptographic Vault */
-function DataScene({ gradId }: { gradId: string }) {
+function DataScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
     return (
         <g className="transition-opacity duration-700">
             {/* Hexagonal Security Vault in center */}
@@ -198,7 +219,7 @@ function DataScene({ gradId }: { gradId: string }) {
                     strokeDasharray="12 16"
                     opacity={0.4}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-                    animate={{ rotate: 360 }}
+                    animate={isActive ? { rotate: 360 } : undefined}
                     transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
                 />
                 <motion.circle
@@ -209,7 +230,7 @@ function DataScene({ gradId }: { gradId: string }) {
                     strokeDasharray="8 8"
                     opacity={0.7}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-                    animate={{ rotate: -360 }}
+                    animate={isActive ? { rotate: -360 } : undefined}
                     transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
                 />
             </g>
@@ -237,7 +258,7 @@ function DataScene({ gradId }: { gradId: string }) {
 }
 
 /** Scene 4: Global Mesh, Constellation & Production Scale */
-function CloudScene({ gradId }: { gradId: string }) {
+function CloudScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
     const orbitNodes = [
         { cx: 320, cy: 260, r: 8, label: 'US-EAST' },
         { cx: 880, cy: 260, r: 8, label: 'EU-CENTRAL' },
@@ -264,7 +285,7 @@ function CloudScene({ gradId }: { gradId: string }) {
                     strokeWidth={2}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                     initial={{ scale: 1, opacity: 0.8 }}
-                    animate={{ scale: [1, 2.5], opacity: [0.8, 0] }}
+                    animate={isActive ? { scale: [1, 2.5], opacity: [0.8, 0] } : undefined}
                     transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
                 />
             </g>
@@ -280,7 +301,7 @@ function CloudScene({ gradId }: { gradId: string }) {
                         cy={n.cy}
                         r={n.r - 2}
                         fill={`url(#${gradId})`}
-                        animate={{ opacity: [0.4, 1, 0.4] }}
+                        animate={isActive ? { opacity: [0.4, 1, 0.4] } : undefined}
                         transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
                     />
                 </g>
@@ -291,10 +312,10 @@ function CloudScene({ gradId }: { gradId: string }) {
 
 export default function AppleStage({
     variant,
-    accent,
-    glow,
     progress,
     levelIndex,
+    isActive = true,
+    staticMode = false,
     className = '',
 }: AppleStageProps) {
     const rawId = useId();
@@ -330,13 +351,12 @@ export default function AppleStage({
     const scale = useTransform(progress, sInputs, sOutputs, { clamp: true });
     const opacity = useTransform(progress, oInputs, oOutputs, { clamp: true });
 
-    return (
-        <motion.div
-            style={{ scale, opacity }}
-            className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-            {/* Dynamic Studio Lighting Ambient Blobs */}
+    const stageContent = (
+        <>
+            {/* GPU-free Studio Lighting Ambient Glow */}
             <div
-                className={`absolute left-1/2 top-1/2 h-[75vh] w-[75vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br ${glow} blur-[120px] transition-all duration-700 pointer-events-none`}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[85vh] w-[85vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{ background: GLOW_RADIALS[variant] }}
             />
 
             {/* Apple Precision Dot Matrix Grid */}
@@ -361,11 +381,23 @@ export default function AppleStage({
                     </linearGradient>
                 </defs>
 
-                {(variant === 'interface' || variant === 'room') && <InterfaceScene gradId={gradId} />}
-                {(variant === 'fullstack' || variant === 'desk') && <FullStackScene gradId={gradId} />}
-                {(variant === 'data' || variant === 'server') && <DataScene gradId={gradId} />}
-                {(variant === 'cloud' || variant === 'network') && <CloudScene gradId={gradId} />}
+                {(variant === 'interface' || variant === 'room') && <InterfaceScene gradId={gradId} isActive={isActive} />}
+                {(variant === 'fullstack' || variant === 'desk') && <FullStackScene gradId={gradId} isActive={isActive} />}
+                {(variant === 'data' || variant === 'server') && <DataScene gradId={gradId} isActive={isActive} />}
+                {(variant === 'cloud' || variant === 'network') && <CloudScene gradId={gradId} isActive={isActive} />}
             </svg>
+        </>
+    );
+
+    if (staticMode) {
+        return <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>{stageContent}</div>;
+    }
+
+    return (
+        <motion.div
+            style={{ scale, opacity }}
+            className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+            {stageContent}
         </motion.div>
     );
 }
