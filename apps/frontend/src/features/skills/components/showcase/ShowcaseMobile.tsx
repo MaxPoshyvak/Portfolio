@@ -12,7 +12,7 @@ function LevelHeadingStatic({ meta }: { meta: LevelMeta }) {
     return (
         <div className="text-center">
             {/* Apple Keynote Top Badge */}
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/85 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-slate-700 shadow-sm border border-slate-200/80 dark:bg-slate-900/80 dark:border-white/10 dark:text-slate-200">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-slate-700 shadow-sm border border-slate-200/80 dark:bg-slate-900/85 dark:border-white/10 dark:text-slate-200">
                 <span className={`h-2 w-2 rounded-full bg-gradient-to-r ${meta.accent} shadow-sm animate-pulse`} />
                 <span>{meta.badge}</span>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -45,7 +45,17 @@ export default function ShowcaseMobile({ groups }: { groups: Skill[][] }) {
                 return (
                     <section
                         key={lvl.id}
-                        className="relative flex min-h-[60vh] flex-col items-center justify-center overflow-hidden rounded-3xl border border-slate-200/70 bg-white/85 px-5 py-14 shadow-xl dark:border-white/10 dark:bg-slate-900/80 contain-card">
+                        className="relative flex min-h-[60vh] flex-col items-center justify-center overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 px-5 py-14 shadow-xl dark:border-white/10 dark:bg-slate-900/85 contain-card">
+                        {/* Top stage accent bar */}
+                        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${lvl.accent}`} aria-hidden="true" />
+
+                        {/* Subtle giant stage watermark */}
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-4 right-6 font-mono text-6xl font-black text-slate-900/[0.04] dark:text-white/[0.05]">
+                            0{lvl.id}
+                        </span>
+
                         {/* High-Tech Silicon & Lighting Stage */}
                         <AppleStage
                             variant={lvl.scene}
