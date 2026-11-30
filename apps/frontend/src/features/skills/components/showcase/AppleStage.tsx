@@ -17,174 +17,265 @@ interface AppleStageProps {
 
 const GLOW_RADIALS: Record<LevelMeta['scene'], string> = {
     interface:
-        'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.16) 40%, rgba(139, 92, 246, 0) 70%)',
+        'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(99, 102, 241, 0.18) 38%, rgba(139, 92, 246, 0) 70%)',
     room:
-        'radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.16) 40%, rgba(139, 92, 246, 0) 70%)',
+        'radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(99, 102, 241, 0.18) 38%, rgba(139, 92, 246, 0) 70%)',
     fullstack:
-        'radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(168, 85, 247, 0.16) 40%, rgba(217, 70, 239, 0) 70%)',
+        'radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(168, 85, 247, 0.18) 38%, rgba(217, 70, 239, 0) 70%)',
     desk:
-        'radial-gradient(circle, rgba(139, 92, 246, 0.24) 0%, rgba(168, 85, 247, 0.16) 40%, rgba(217, 70, 239, 0) 70%)',
+        'radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(168, 85, 247, 0.18) 38%, rgba(217, 70, 239, 0) 70%)',
     data:
-        'radial-gradient(circle, rgba(217, 70, 239, 0.24) 0%, rgba(236, 72, 153, 0.16) 40%, rgba(244, 63, 94, 0) 70%)',
+        'radial-gradient(circle, rgba(217, 70, 239, 0.28) 0%, rgba(236, 72, 153, 0.18) 38%, rgba(244, 63, 94, 0) 70%)',
     server:
-        'radial-gradient(circle, rgba(217, 70, 239, 0.24) 0%, rgba(236, 72, 153, 0.16) 40%, rgba(244, 63, 94, 0) 70%)',
+        'radial-gradient(circle, rgba(217, 70, 239, 0.28) 0%, rgba(236, 72, 153, 0.18) 38%, rgba(244, 63, 94, 0) 70%)',
     cloud:
-        'radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(217, 70, 239, 0.16) 40%, rgba(236, 72, 153, 0) 70%)',
+        'radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(217, 70, 239, 0.18) 38%, rgba(236, 72, 153, 0) 70%)',
     network:
-        'radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(217, 70, 239, 0.16) 40%, rgba(236, 72, 153, 0) 70%)',
+        'radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(217, 70, 239, 0.18) 38%, rgba(236, 72, 153, 0) 70%)',
 };
 
 /* ----------------- Sub-scenes per level ----------------- */
 
-/** Scene 1: Modern Web & Responsive Viewport Matrix */
-function InterfaceScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
+/** Scene 1: Modern Web & Spatial Viewport Architecture */
+function InterfaceScene({
+    gradId,
+    isActive,
+    splitOffset,
+}: {
+    gradId: string;
+    isActive: boolean;
+    splitOffset: MotionValue<number>;
+}) {
+    const leftCardX = useTransform(splitOffset, (v) => -v);
+    const rightCardX = useTransform(splitOffset, (v) => v);
+
     return (
-        <g className="transition-opacity duration-700">
-            {/* Ambient responsive coordinate grid */}
-            <g opacity={0.35} stroke="currentColor" strokeWidth={1} strokeDasharray="3 6">
-                <line x1="200" y1="200" x2="1000" y2="200" />
-                <line x1="200" y1="400" x2="1000" y2="400" />
-                <line x1="200" y1="600" x2="1000" y2="600" />
-                <line x1="350" y1="120" x2="350" y2="680" />
-                <line x1="600" y1="120" x2="600" y2="680" />
-                <line x1="850" y1="120" x2="850" y2="680" />
+        <g>
+            {/* Precision Blueprint Grid */}
+            <g opacity={0.25} stroke="currentColor" strokeWidth={1} strokeDasharray="3 8">
+                <line x1="160" y1="180" x2="1040" y2="180" />
+                <line x1="160" y1="400" x2="1040" y2="400" />
+                <line x1="160" y1="620" x2="1040" y2="620" />
+                <line x1="300" y1="100" x2="300" y2="700" />
+                <line x1="600" y1="100" x2="600" y2="700" />
+                <line x1="900" y1="100" x2="900" y2="700" />
             </g>
 
-            {/* Central Precision Canvas Frame (Apple Glass Window) */}
-            <rect
-                x="300"
-                y="220"
-                width="600"
-                height="380"
-                rx="24"
-                fill="none"
-                stroke={`url(#${gradId})`}
-                strokeWidth={2}
-                strokeOpacity={0.6}
-            />
+            {/* Back Floating Glass Window */}
+            <motion.g style={{ x: leftCardX }}>
+                <rect
+                    x="150"
+                    y="190"
+                    width="340"
+                    height="240"
+                    rx="22"
+                    fill="currentColor"
+                    fillOpacity={0.04}
+                    stroke={`url(#${gradId})`}
+                    strokeWidth={1.6}
+                    strokeOpacity={0.5}
+                />
+                <rect x="174" y="226" width="120" height="16" rx="8" fill={`url(#${gradId})`} opacity={0.35} />
+                <rect x="174" y="258" width="292" height="72" rx="12" fill="currentColor" opacity={0.06} />
+                <rect x="174" y="346" width="180" height="58" rx="12" fill="currentColor" opacity={0.05} />
+            </motion.g>
 
-            {/* Inner responsive frame */}
+            {/* Right Floating Responsive Mobile Frame */}
+            <motion.g style={{ x: rightCardX }}>
+                <rect
+                    x="770"
+                    y="230"
+                    width="240"
+                    height="360"
+                    rx="28"
+                    fill="currentColor"
+                    fillOpacity={0.04}
+                    stroke={`url(#${gradId})`}
+                    strokeWidth={1.8}
+                    strokeOpacity={0.55}
+                />
+                <rect x="855" y="246" width="70" height="6" rx="3" fill="currentColor" opacity={0.25} />
+                <rect x="796" y="276" width="188" height="110" rx="14" fill={`url(#${gradId})`} opacity={0.14} />
+                <rect x="796" y="402" width="188" height="46" rx="10" fill="currentColor" opacity={0.07} />
+                <rect x="796" y="460" width="120" height="46" rx="10" fill="currentColor" opacity={0.05} />
+            </motion.g>
+
+            {/* Central Hero Viewport */}
             <rect
-                x="330"
-                y="260"
-                width="540"
-                height="310"
-                rx="16"
+                x="280"
+                y="180"
+                width="640"
+                height="420"
+                rx="28"
+                fill="currentColor"
+                fillOpacity={0.03}
+                stroke={`url(#${gradId})`}
+                strokeWidth={2.2}
+                strokeOpacity={0.75}
+            />
+            <rect
+                x="312"
+                y="224"
+                width="576"
+                height="344"
+                rx="18"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={1.2}
                 strokeOpacity={0.25}
             />
 
-            {/* Window control dots (macOS style) */}
-            <circle cx="340" cy="242" r="4.5" fill="currentColor" opacity={0.3} />
-            <circle cx="356" cy="242" r="4.5" fill="currentColor" opacity={0.3} />
-            <circle cx="372" cy="242" r="4.5" fill="currentColor" opacity={0.3} />
+            {/* Window control dots */}
+            <circle cx="322" cy="204" r="5" fill="#fb7185" opacity={0.75} />
+            <circle cx="340" cy="204" r="5" fill="#fbbf24" opacity={0.75} />
+            <circle cx="358" cy="204" r="5" fill="#34d399" opacity={0.75} />
 
-            {/* Floating Component Nodes */}
-            <rect x="360" y="290" width="180" height="90" rx="12" fill="currentColor" opacity={0.06} />
-            <rect x="560" y="290" width="280" height="90" rx="12" fill="currentColor" opacity={0.06} />
-            <rect x="360" y="400" width="480" height="140" rx="12" fill="currentColor" opacity={0.04} />
+            {/* Bento blocks inside central frame */}
+            <rect x="342" y="254" width="210" height="110" rx="14" fill="currentColor" opacity={0.06} />
+            <rect x="570" y="254" width="288" height="110" rx="14" fill="currentColor" opacity={0.06} />
+            <rect x="342" y="382" width="516" height="154" rx="14" fill="currentColor" opacity={0.04} />
 
-            {/* Animated Laser Scan line wrapped in motion group */}
+            {/* Animated Laser Scan Sweep */}
             <motion.g
-                animate={isActive ? { y: [0, 310, 0] } : undefined}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}>
+                animate={isActive ? { y: [0, 340, 0] } : undefined}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}>
                 <line
-                    x1="330"
-                    y1="260"
-                    x2="870"
-                    y2="260"
+                    x1="314"
+                    y1="226"
+                    x2="886"
+                    y2="226"
                     stroke={`url(#${gradId})`}
-                    strokeWidth={2}
-                    opacity={0.7}
+                    strokeWidth={2.5}
+                    opacity={0.85}
                 />
             </motion.g>
 
-            {/* Floating Corner Crosshairs */}
-            <g stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.8}>
-                <path d="M 285 240 L 285 205 L 320 205" fill="none" />
-                <path d="M 915 240 L 915 205 L 880 205" fill="none" />
-                <path d="M 285 580 L 285 615 L 320 615" fill="none" />
-                <path d="M 915 580 L 915 615 L 880 615" fill="none" />
+            {/* Corner Crosshairs */}
+            <g stroke={`url(#${gradId})`} strokeWidth={2.4} opacity={0.85}>
+                <path d="M 262 206 L 262 162 L 306 162" fill="none" />
+                <path d="M 938 206 L 938 162 L 894 162" fill="none" />
+                <path d="M 262 574 L 262 618 L 306 618" fill="none" />
+                <path d="M 938 574 L 938 618 L 894 618" fill="none" />
             </g>
         </g>
     );
 }
 
 /** Scene 2: High-Speed Full-Stack Engine & Reactive Bus */
-function FullStackScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
+function FullStackScene({
+    gradId,
+    isActive,
+    coreShift,
+    reactorRotate,
+}: {
+    gradId: string;
+    isActive: boolean;
+    coreShift: MotionValue<number>;
+    reactorRotate: MotionValue<number>;
+}) {
+    const leftX = useTransform(coreShift, (v) => 190 - v);
+    const rightX = useTransform(coreShift, (v) => 730 + v);
+
     return (
-        <g className="transition-opacity duration-700">
-            {/* Dual Processing Silicon Dies */}
+        <g>
             {/* Left Die: Client Engine */}
-            <g transform="translate(240, 260)">
+            <g transform="translate(0, 245)">
+            <motion.g style={{ x: leftX }}>
                 <rect
-                    width="260"
-                    height="280"
-                    rx="28"
-                    fill="none"
+                    width="280"
+                    height="310"
+                    rx="30"
+                    fill="currentColor"
+                    fillOpacity={0.03}
                     stroke={`url(#${gradId})`}
-                    strokeWidth={2}
-                    strokeOpacity={0.65}
+                    strokeWidth={2.2}
+                    strokeOpacity={0.8}
                 />
-                <rect x="18" y="18" width="224" height="244" rx="20" fill="currentColor" opacity={0.05} />
-                <text x="130" y="145" textAnchor="middle" fill="currentColor" fontSize="13" fontWeight="700" letterSpacing="0.1em" opacity={0.75}>
+                <rect x="20" y="20" width="240" height="270" rx="20" fill="currentColor" opacity={0.05} />
+                <text
+                    x="140"
+                    y="150"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    fontSize="14"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    opacity={0.8}>
                     CLIENT CORE
                 </text>
-                <text x="130" y="165" textAnchor="middle" fill="currentColor" fontSize="11" opacity={0.4}>
-                    REACT · NEXT.JS
+                <text x="140" y="174" textAnchor="middle" fill="currentColor" fontSize="11" opacity={0.45}>
+                    REACT · NEXT.JS · MOTION
                 </text>
-                {/* Circuit pins */}
-                {[-10, 20, 50, 80, 110, 140, 170, 200, 230, 260].map((py, i) => (
-                    <line key={i} x1="260" y1={py} x2="280" y2={py} stroke="currentColor" strokeWidth={1.5} opacity={0.4} />
+                {[30, 65, 100, 135, 170, 205, 240, 275].map((py, i) => (
+                    <line key={i} x1="280" y1={py} x2="306" y2={py} stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.55} />
                 ))}
+            </motion.g>
             </g>
 
             {/* Right Die: Server Engine */}
-            <g transform="translate(700, 260)">
+            <g transform="translate(0, 245)">
+            <motion.g style={{ x: rightX }}>
                 <rect
-                    width="260"
-                    height="280"
-                    rx="28"
+                    width="280"
+                    height="310"
+                    rx="30"
+                    fill="currentColor"
+                    fillOpacity={0.03}
+                    stroke={`url(#${gradId})`}
+                    strokeWidth={2.2}
+                    strokeOpacity={0.8}
+                />
+                <rect x="20" y="20" width="240" height="270" rx="20" fill="currentColor" opacity={0.05} />
+                <text
+                    x="140"
+                    y="150"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    fontSize="14"
+                    fontWeight="700"
+                    letterSpacing="0.14em"
+                    opacity={0.8}>
+                    SERVER ENGINE
+                </text>
+                <text x="140" y="174" textAnchor="middle" fill="currentColor" fontSize="11" opacity={0.45}>
+                    NESTJS · REST · TYPES
+                </text>
+                {[30, 65, 100, 135, 170, 205, 240, 275].map((py, i) => (
+                    <line key={i} x1="-26" y1={py} x2="0" y2={py} stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.55} />
+                ))}
+            </motion.g>
+            </g>
+
+            {/* Interconnect Bus Highways */}
+            <path d="M 480 330 H 720" stroke={`url(#${gradId})`} strokeWidth={3} strokeOpacity={0.75} />
+            <path d="M 480 400 H 720" stroke={`url(#${gradId})`} strokeWidth={3.5} strokeOpacity={0.9} />
+            <path d="M 480 470 H 720" stroke={`url(#${gradId})`} strokeWidth={3} strokeOpacity={0.75} />
+
+            {/* Central Scroll-Rotating Sync Reactor */}
+            <g transform="translate(600, 400)">
+                <motion.circle
+                    r="56"
                     fill="none"
                     stroke={`url(#${gradId})`}
                     strokeWidth={2}
-                    strokeOpacity={0.65}
+                    strokeDasharray="10 8"
+                    style={{ rotate: reactorRotate, transformBox: 'fill-box', transformOrigin: 'center' }}
                 />
-                <rect x="18" y="18" width="224" height="244" rx="20" fill="currentColor" opacity={0.05} />
-                <text x="130" y="145" textAnchor="middle" fill="currentColor" fontSize="13" fontWeight="700" letterSpacing="0.1em" opacity={0.75}>
-                    SERVER ENGINE
-                </text>
-                <text x="130" y="165" textAnchor="middle" fill="currentColor" fontSize="11" opacity={0.4}>
-                    NODE · REST · SSR
-                </text>
-                {/* Circuit pins */}
-                {[-10, 20, 50, 80, 110, 140, 170, 200, 230, 260].map((py, i) => (
-                    <line key={i} x1="-20" y1={py} x2="0" y2={py} stroke="currentColor" strokeWidth={1.5} opacity={0.4} />
-                ))}
+                <circle r="34" fill="currentColor" fillOpacity={0.05} stroke={`url(#${gradId})`} strokeWidth={2.5} />
+                <circle r="14" fill={`url(#${gradId})`} opacity={0.75} />
             </g>
 
-            {/* High-Speed Interconnect Bus (Highways between Dies) */}
-            <path d="M 520 340 H 680" stroke={`url(#${gradId})`} strokeWidth={3} strokeOpacity={0.8} />
-            <path d="M 520 400 H 680" stroke={`url(#${gradId})`} strokeWidth={3} strokeOpacity={0.8} />
-            <path d="M 520 460 H 680" stroke={`url(#${gradId})`} strokeWidth={3} strokeOpacity={0.8} />
-
-            {/* Central Bus Arbiter / Hologram node */}
-            <circle cx="600" cy="400" r="32" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} />
-            <circle cx="600" cy="400" r="16" fill="currentColor" opacity={0.12} />
-
-            {/* Real-time Data Packets traveling along the bus */}
+            {/* Real-time Data Packets */}
             {[
-                { y: 340, dur: 1.8, delay: 0 },
-                { y: 400, dur: 2.2, delay: 0.6 },
-                { y: 460, dur: 1.5, delay: 1.1 },
+                { y: 330, dur: 1.6, delay: 0 },
+                { y: 400, dur: 2.0, delay: 0.45 },
+                { y: 470, dur: 1.4, delay: 0.9 },
             ].map((pkt, i) => (
                 <motion.g
                     key={i}
-                    animate={isActive ? { x: [0, 160] } : undefined}
+                    animate={isActive ? { x: [0, 240] } : undefined}
                     transition={{ duration: pkt.dur, repeat: Infinity, delay: pkt.delay, ease: 'easeInOut' }}>
-                    <circle cx={520} cy={pkt.y} r={5} fill={`url(#${gradId})`} />
+                    <circle cx={480} cy={pkt.y} r={5.5} fill={`url(#${gradId})`} />
                 </motion.g>
             ))}
         </g>
@@ -192,121 +283,161 @@ function FullStackScene({ gradId, isActive }: { gradId: string; isActive: boolea
 }
 
 /** Scene 3: Silicon Data Engine & Cryptographic Vault */
-function DataScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
+function DataScene({
+    gradId,
+    isActive,
+    ringRotate,
+}: {
+    gradId: string;
+    isActive: boolean;
+    ringRotate: MotionValue<number>;
+}) {
+    const reverseRingRotate = useTransform(ringRotate, (v) => -v * 1.4);
+
     return (
-        <g className="transition-opacity duration-700">
+        <g>
             {/* Hexagonal Security Vault in center */}
             <g transform="translate(600, 400)">
                 <polygon
-                    points="0,-160 140,-80 140,80 0,160 -140,80 -140,-80"
-                    fill="none"
+                    points="0,-180 156,-90 156,90 0,180 -156,90 -156,-90"
+                    fill="currentColor"
+                    fillOpacity={0.02}
                     stroke={`url(#${gradId})`}
-                    strokeWidth={2.5}
-                    strokeOpacity={0.7}
+                    strokeWidth={2.6}
+                    strokeOpacity={0.85}
                 />
                 <polygon
-                    points="0,-130 115,-65 115,65 0,130 -115,65 -115,-65"
+                    points="0,-142 123,-71 123,71 0,142 -123,71 -123,-71"
                     fill="currentColor"
-                    opacity={0.04}
-                />
-
-                {/* Concentric rotating security rings */}
-                <motion.circle
-                    r={95}
-                    fill="none"
+                    opacity={0.05}
                     stroke="currentColor"
                     strokeWidth={1}
-                    strokeDasharray="12 16"
-                    opacity={0.4}
-                    style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-                    animate={isActive ? { rotate: 360 } : undefined}
-                    transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+                    strokeOpacity={0.25}
+                />
+
+                {/* Scroll-driven concentric rings */}
+                <motion.circle
+                    r={105}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    strokeDasharray="14 14"
+                    opacity={0.5}
+                    style={{ rotate: ringRotate, transformBox: 'fill-box', transformOrigin: 'center' }}
                 />
                 <motion.circle
-                    r={60}
+                    r={72}
                     fill="none"
                     stroke={`url(#${gradId})`}
-                    strokeWidth={1.5}
-                    strokeDasharray="8 8"
-                    opacity={0.7}
+                    strokeWidth={2.2}
+                    strokeDasharray="10 8"
+                    opacity={0.85}
+                    style={{ rotate: reverseRingRotate, transformBox: 'fill-box', transformOrigin: 'center' }}
+                />
+
+                {/* Active lock core */}
+                <motion.circle
+                    r={28}
+                    fill={`url(#${gradId})`}
+                    fillOpacity={0.18}
+                    stroke={`url(#${gradId})`}
+                    strokeWidth={2}
+                    animate={isActive ? { scale: [1, 1.12, 1] } : undefined}
+                    transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-                    animate={isActive ? { rotate: -360 } : undefined}
-                    transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
                 />
             </g>
 
-            {/* Left & Right Cylindrical Data Nodes */}
-            {/* Left node (Postgres) */}
-            <g transform="translate(260, 310)">
-                <ellipse cx="60" cy="30" rx="60" ry="24" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.8} />
-                <path d="M 0 30 V 130 C 0 150, 120 150, 120 130 V 30" fill="currentColor" opacity={0.06} stroke="currentColor" strokeWidth={1.5} />
-                <ellipse cx="60" cy="80" rx="60" ry="24" fill="none" stroke="currentColor" strokeWidth={1} strokeDasharray="4 6" opacity={0.4} />
-                <ellipse cx="60" cy="130" rx="60" ry="24" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.8} />
-                <path d="M 120 80 Q 200 80 460 360" fill="none" stroke="currentColor" strokeWidth={1.5} strokeDasharray="6 6" opacity={0.4} />
+            {/* Left Cylinder Node (PostgreSQL) */}
+            <g transform="translate(210, 290)">
+                <ellipse cx="70" cy="30" rx="70" ry="26" fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} opacity={0.85} />
+                <path d="M 0 30 V 170 C 0 194, 140 194, 140 170 V 30" fill="currentColor" opacity={0.06} stroke="currentColor" strokeWidth={1.6} />
+                <ellipse cx="70" cy="100" rx="70" ry="26" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="5 6" opacity={0.45} />
+                <ellipse cx="70" cy="170" rx="70" ry="26" fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} opacity={0.85} />
+                <path d="M 140 100 Q 220 100 250 110" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} strokeDasharray="6 6" opacity={0.65} />
             </g>
 
-            {/* Right node (Prisma ORM & Docker) */}
-            <g transform="translate(820, 310)">
-                <ellipse cx="60" cy="30" rx="60" ry="24" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.8} />
-                <path d="M 0 30 V 130 C 0 150, 120 150, 120 130 V 30" fill="currentColor" opacity={0.06} stroke="currentColor" strokeWidth={1.5} />
-                <ellipse cx="60" cy="80" rx="60" ry="24" fill="none" stroke="currentColor" strokeWidth={1} strokeDasharray="4 6" opacity={0.4} />
-                <ellipse cx="60" cy="130" rx="60" ry="24" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.8} />
-                <path d="M 0 80 Q -80 80 -100 360" fill="none" stroke="currentColor" strokeWidth={1.5} strokeDasharray="6 6" opacity={0.4} />
+            {/* Right Cylinder Node (Prisma & Cache) */}
+            <g transform="translate(850, 290)">
+                <ellipse cx="70" cy="30" rx="70" ry="26" fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} opacity={0.85} />
+                <path d="M 0 30 V 170 C 0 194, 140 194, 140 170 V 30" fill="currentColor" opacity={0.06} stroke="currentColor" strokeWidth={1.6} />
+                <ellipse cx="70" cy="100" rx="70" ry="26" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="5 6" opacity={0.45} />
+                <ellipse cx="70" cy="170" rx="70" ry="26" fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} opacity={0.85} />
+                <path d="M 0 100 Q -80 100 -110 110" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} strokeDasharray="6 6" opacity={0.65} />
             </g>
         </g>
     );
 }
 
 /** Scene 4: Global Mesh, Constellation & Production Scale */
-function CloudScene({ gradId, isActive }: { gradId: string; isActive: boolean }) {
+function CloudScene({
+    gradId,
+    isActive,
+    meshScale,
+}: {
+    gradId: string;
+    isActive: boolean;
+    meshScale: MotionValue<number>;
+}) {
     const orbitNodes = [
-        { cx: 320, cy: 260, r: 8, label: 'US-EAST' },
-        { cx: 880, cy: 260, r: 8, label: 'EU-CENTRAL' },
-        { cx: 600, cy: 190, r: 10, label: 'EDGE-PRIMARY' },
-        { cx: 400, cy: 560, r: 7, label: 'AP-NORTHEAST' },
-        { cx: 800, cy: 560, r: 7, label: 'SA-EAST' },
+        { cx: 290, cy: 250, r: 9, label: 'US-EAST' },
+        { cx: 910, cy: 250, r: 9, label: 'EU-CENTRAL' },
+        { cx: 600, cy: 165, r: 11, label: 'EDGE-PRIMARY' },
+        { cx: 360, cy: 575, r: 8, label: 'AP-NORTHEAST' },
+        { cx: 840, cy: 575, r: 8, label: 'SA-EAST' },
     ];
 
     return (
-        <g className="transition-opacity duration-700">
+        <motion.g style={{ scale: meshScale, transformBox: 'fill-box', transformOrigin: 'center' }}>
             {/* Global Concentric Orbital Rings */}
             <g transform="translate(600, 400)">
-                <ellipse rx="480" ry="220" fill="none" stroke={`url(#${gradId})`} strokeWidth={1.5} strokeDasharray="8 8" opacity={0.4} />
-                <ellipse rx="360" ry="160" fill="none" stroke="currentColor" strokeWidth={1.2} opacity={0.25} />
-                <ellipse rx="220" ry="95" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} opacity={0.6} />
+                <ellipse rx="500" ry="230" fill="none" stroke={`url(#${gradId})`} strokeWidth={1.8} strokeDasharray="10 8" opacity={0.45} />
+                <ellipse rx="370" ry="165" fill="none" stroke="currentColor" strokeWidth={1.3} opacity={0.28} />
+                <ellipse rx="230" ry="100" fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} opacity={0.7} />
 
                 {/* High-availability central telemetry beacon */}
-                <circle r="44" fill="none" stroke={`url(#${gradId})`} strokeWidth={2} />
-                <circle r="20" fill="currentColor" opacity={0.15} />
+                <circle r="46" fill="currentColor" fillOpacity={0.04} stroke={`url(#${gradId})`} strokeWidth={2.4} />
+                <circle r="20" fill={`url(#${gradId})`} opacity={0.35} />
                 <motion.circle
-                    r="44"
+                    r="46"
                     fill="none"
                     stroke={`url(#${gradId})`}
                     strokeWidth={2}
                     style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                     initial={{ scale: 1, opacity: 0.8 }}
                     animate={isActive ? { scale: [1, 2.5], opacity: [0.8, 0] } : undefined}
-                    transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
+                    transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
                 />
             </g>
 
             {/* Constellation Link Pathways */}
             {orbitNodes.map((n, i) => (
                 <g key={i}>
-                    <line x1="600" y1="400" x2={n.cx} y2={n.cy} stroke={`url(#${gradId})`} strokeWidth={1.5} opacity={0.35} />
-                    <circle cx={n.cx} cy={n.cy} r={n.r + 8} fill="currentColor" opacity={0.06} />
-                    <circle cx={n.cx} cy={n.cy} r={n.r} fill="none" stroke={`url(#${gradId})`} strokeWidth={2} />
+                    <line x1="600" y1="400" x2={n.cx} y2={n.cy} stroke={`url(#${gradId})`} strokeWidth={1.8} opacity={0.45} />
+                    <circle cx={n.cx} cy={n.cy} r={n.r + 9} fill="currentColor" opacity={0.07} />
+                    <circle cx={n.cx} cy={n.cy} r={n.r} fill="none" stroke={`url(#${gradId})`} strokeWidth={2.2} />
                     <motion.circle
                         cx={n.cx}
                         cy={n.cy}
                         r={n.r - 2}
                         fill={`url(#${gradId})`}
-                        animate={isActive ? { opacity: [0.4, 1, 0.4] } : undefined}
-                        transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
+                        animate={isActive ? { opacity: [0.45, 1, 0.45] } : undefined}
+                        transition={{ duration: 2, repeat: Infinity, delay: i * 0.35 }}
                     />
+                    <text
+                        x={n.cx}
+                        y={n.cy + n.r + 22}
+                        textAnchor="middle"
+                        fill="currentColor"
+                        fontSize="10"
+                        fontWeight="600"
+                        letterSpacing="0.12em"
+                        opacity={0.45}>
+                        {n.label}
+                    </text>
                 </g>
             ))}
-        </g>
+        </motion.g>
     );
 }
 
@@ -324,7 +455,7 @@ export default function AppleStage({
     const seg = 1 / 4;
     const enter = levelIndex * seg;
     const exit = (levelIndex + 1) * seg;
-    const fade = 0.05;
+    const fade = 0.055;
 
     let sInputs: number[];
     let sOutputs: number[];
@@ -333,17 +464,17 @@ export default function AppleStage({
 
     if (levelIndex === 0) {
         sInputs = [0, exit - fade, exit, 1];
-        sOutputs = [1.0, 1.0, 1.06, 1.06];
+        sOutputs = [1.0, 1.0, 1.12, 1.12];
         oInputs = [0, exit - fade, exit, 1];
         oOutputs = [1, 1, 0, 0];
     } else if (levelIndex === 3) {
         sInputs = [0, enter, enter + fade, 1];
-        sOutputs = [0.94, 0.94, 1.0, 1.0];
+        sOutputs = [0.86, 0.86, 1.0, 1.0];
         oInputs = [0, enter, enter + fade, 1];
         oOutputs = [0, 0, 1, 1];
     } else {
         sInputs = [0, enter, enter + fade, exit - fade, exit, 1];
-        sOutputs = [0.94, 0.94, 1.0, 1.0, 1.06, 1.06];
+        sOutputs = [0.86, 0.86, 1.0, 1.0, 1.12, 1.12];
         oInputs = [0, enter, enter + fade, exit - fade, exit, 1];
         oOutputs = [0, 0, 1, 1, 0, 0];
     }
@@ -351,17 +482,24 @@ export default function AppleStage({
     const scale = useTransform(progress, sInputs, sOutputs, { clamp: true });
     const opacity = useTransform(progress, oInputs, oOutputs, { clamp: true });
 
+    // Continuous scroll-scrubbed kinetic motion inside each stage
+    const splitOffset = useTransform(progress, [enter, enter + seg * 0.7], [40, 0], { clamp: true });
+    const coreShift = useTransform(progress, [enter, enter + seg * 0.65], [45, 0], { clamp: true });
+    const reactorRotate = useTransform(progress, [enter, exit], [0, 180], { clamp: true });
+    const ringRotate = useTransform(progress, [enter, exit], [0, 150], { clamp: true });
+    const meshScale = useTransform(progress, [enter, enter + seg * 0.65], [0.88, 1], { clamp: true });
+
     const stageContent = (
         <>
             {/* GPU-free Studio Lighting Ambient Glow */}
             <div
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[85vh] w-[85vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[88vh] w-[88vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
                 style={{ background: GLOW_RADIALS[variant] }}
             />
 
             {/* Apple Precision Dot Matrix Grid */}
             <div
-                className="absolute inset-0 opacity-[0.07] dark:opacity-[0.14] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]"
+                className="absolute inset-0 opacity-[0.07] dark:opacity-[0.15] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]"
                 style={{
                     backgroundImage: `radial-gradient(currentColor 1.2px, transparent 1.2px)`,
                     backgroundSize: '28px 28px',
@@ -372,7 +510,7 @@ export default function AppleStage({
             <svg
                 viewBox="0 0 1200 800"
                 preserveAspectRatio="xMidYMid meet"
-                className="absolute inset-0 h-full w-full text-slate-400 dark:text-slate-600">
+                className="absolute inset-0 h-full w-full text-slate-400 dark:text-slate-500">
                 <defs>
                     <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#38bdf8" />
@@ -381,10 +519,23 @@ export default function AppleStage({
                     </linearGradient>
                 </defs>
 
-                {(variant === 'interface' || variant === 'room') && <InterfaceScene gradId={gradId} isActive={isActive} />}
-                {(variant === 'fullstack' || variant === 'desk') && <FullStackScene gradId={gradId} isActive={isActive} />}
-                {(variant === 'data' || variant === 'server') && <DataScene gradId={gradId} isActive={isActive} />}
-                {(variant === 'cloud' || variant === 'network') && <CloudScene gradId={gradId} isActive={isActive} />}
+                {(variant === 'interface' || variant === 'room') && (
+                    <InterfaceScene gradId={gradId} isActive={isActive} splitOffset={splitOffset} />
+                )}
+                {(variant === 'fullstack' || variant === 'desk') && (
+                    <FullStackScene
+                        gradId={gradId}
+                        isActive={isActive}
+                        coreShift={coreShift}
+                        reactorRotate={reactorRotate}
+                    />
+                )}
+                {(variant === 'data' || variant === 'server') && (
+                    <DataScene gradId={gradId} isActive={isActive} ringRotate={ringRotate} />
+                )}
+                {(variant === 'cloud' || variant === 'network') && (
+                    <CloudScene gradId={gradId} isActive={isActive} meshScale={meshScale} />
+                )}
             </svg>
         </>
     );
