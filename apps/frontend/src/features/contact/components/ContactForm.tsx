@@ -21,7 +21,13 @@ export default function ContactForm() {
         setStatus('idle');
         setErrorMsg('');
 
-        mutate(form, {
+        const payload: ContactDTO = {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            message: form.message.trim(),
+        };
+
+        mutate(payload, {
             onSuccess: (res) => {
                 if (res.success) {
                     setStatus('success');
@@ -39,10 +45,10 @@ export default function ContactForm() {
     };
 
     const inputClass =
-        'w-full px-4 py-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all';
+        'w-full px-4 py-3 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700/70 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all';
 
     return (
-        <div className="rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl p-8">
+        <div className="rounded-3xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800/60 shadow-xl p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                     <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Name</label>
@@ -53,6 +59,8 @@ export default function ContactForm() {
                         value={form.name}
                         onChange={handleChange}
                         required
+                        minLength={2}
+                        maxLength={100}
                         placeholder="Your name"
                         className={inputClass}
                     />
@@ -67,6 +75,7 @@ export default function ContactForm() {
                         value={form.email}
                         onChange={handleChange}
                         required
+                        maxLength={255}
                         placeholder="you@example.com"
                         className={inputClass}
                     />
@@ -80,6 +89,8 @@ export default function ContactForm() {
                         value={form.message}
                         onChange={handleChange}
                         required
+                        minLength={5}
+                        maxLength={3000}
                         rows={5}
                         placeholder="Tell me about your project..."
                         className={`${inputClass} resize-none`}

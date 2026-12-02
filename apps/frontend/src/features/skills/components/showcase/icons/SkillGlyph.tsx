@@ -14,6 +14,12 @@ import {
     Server,
     Rocket,
     Lock,
+    Webhook,
+    Table2,
+    ArrowLeftRight,
+    Zap,
+    Flame,
+    Sparkles,
     type LucideIcon,
 } from 'lucide-react';
 import { brandAliases, type IconProps } from './brandIcons';
@@ -34,6 +40,14 @@ const lucideByName: Record<string, LucideIcon> = {
     'ci/cd (github actions)': GitBranch,
     git: GitBranch,
     database: Database,
+    sql: Database,
+    mysql: Database,
+    'relational data modeling': Table2,
+    transactions: ArrowLeftRight,
+    webhooks: Webhook,
+    supabase: Zap,
+    firebase: Flame,
+    neon: Sparkles,
     server: Server,
     devops: Rocket,
     security: Lock,
@@ -88,7 +102,7 @@ export default function SkillGlyph({ skill, className }: { skill: Skill; classNa
         return <img src={resolved.url} alt={skill.name} className={className} />;
     }
     if (resolved.kind === 'text') {
-        return <span className={className}>{resolved.text}</span>;
+        return <span className={`inline-flex items-center justify-center leading-none ${className ?? ''}`}>{resolved.text}</span>;
     }
     const Comp = resolved.Comp;
     return <Comp className={className} />;

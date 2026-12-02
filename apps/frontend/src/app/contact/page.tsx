@@ -4,14 +4,9 @@ import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
 import Reveal from '@/components/ui/Reveal';
 import PageTransition from '@/components/ui/PageTransition';
-import { useTheme } from '@/hooks/useTheme';
 import ContactForm from '@/features/contact/components/ContactForm';
 
 export default function ContactPage() {
-    const { theme, toggleTheme, mounted } = useTheme();
-
-    if (!mounted) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
-
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 ">
             <Header />

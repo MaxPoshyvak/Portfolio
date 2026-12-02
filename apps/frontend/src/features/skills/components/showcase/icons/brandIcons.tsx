@@ -128,6 +128,69 @@ export const GithubIcon = ({ className }: IconProps) => (
     </svg>
 );
 
+export const RustIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <circle cx="12" cy="12" r="7.5" strokeDasharray="3 2" />
+        <path d="M9.2 16V8h3.6a2.2 2.2 0 0 1 0 4.4H9.2m3.4 0L15 16" />
+    </svg>
+);
+
+export const MongoIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <path d="M12 3c3.5 3.6 5 6.8 5 10.2 0 3.2-2.1 5.6-5 7.3-2.9-1.7-5-4.1-5-7.3C7 9.8 8.5 6.6 12 3z" />
+        <path d="M12 10v11" strokeWidth={1.3} />
+    </svg>
+);
+
+export const StripeIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <rect x="3" y="4.5" width="18" height="15" rx="3.5" />
+        <path d="M14.5 9.2c-.8-.5-1.8-.7-2.8-.5-1.3.2-2 .9-2 1.8 0 2.3 5 1.3 5 3.8 0 1.2-1.1 2-2.7 2.1-1.2.1-2.3-.2-3.1-.7" />
+    </svg>
+);
+
+export const ZodIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <path d="M12 2.8 20 8l-3 11.2H7L4 8z" />
+        <path d="M9 10h6l-6 5.5h6" />
+    </svg>
+);
+
+export const TauriIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <circle cx="9.2" cy="9.2" r="2.2" />
+        <circle cx="14.8" cy="14.8" r="2.2" />
+        <path d="M13.5 5.2A7 7 0 0 1 18.8 14" />
+        <path d="M10.5 18.8A7 7 0 0 1 5.2 10" />
+    </svg>
+);
+
+export const PlaywrightIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <path d="M4.5 6.5c2.2-.8 4.8-.8 7 0v5.2c0 2.5-1.6 4.4-3.5 5-1.9-.6-3.5-2.5-3.5-5z" />
+        <path d="M12.5 8.5c2.2-.8 4.8-.8 7 0v4.8c0 2.3-1.6 4.2-3.5 4.7-1.9-.5-3.5-2.4-3.5-4.7z" />
+    </svg>
+);
+
+export const TurborepoIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" strokeWidth={2} />
+        <path d="M20.5 12a8.5 8.5 0 0 1-8.5 8.5" strokeWidth={1.5} strokeDasharray="3 2" />
+        <path d="M12 20.5A8.5 8.5 0 0 1 3.5 12" strokeWidth={2} />
+    </svg>
+);
+
+export const ZustandIcon = ({ className }: IconProps) => (
+    <svg {...base(className)}>
+        <circle cx="8" cy="8.5" r="2" />
+        <circle cx="16" cy="8.5" r="2" />
+        <circle cx="12" cy="13.5" r="5.5" />
+        <circle cx="10.2" cy="12.5" r=".7" fill="currentColor" stroke="none" />
+        <circle cx="13.8" cy="12.5" r=".7" fill="currentColor" stroke="none" />
+    </svg>
+);
+
 /** Map of normalized alias -> brand icon component. Specific names first. */
 export const brandAliases: Record<string, ComponentType<IconProps>> = {
     react: ReactIcon,
@@ -155,4 +218,13 @@ export const brandAliases: Record<string, ComponentType<IconProps>> = {
     vercel: VercelIcon,
     githubactions: GithubIcon,
     github: GithubIcon,
+    rust: RustIcon,
+    mongodb: MongoIcon,
+    mongo: MongoIcon,
+    stripe: StripeIcon,
+    zod: ZodIcon,
+    tauri: TauriIcon,
+    playwright: PlaywrightIcon,
+    turborepo: TurborepoIcon,
+    zustand: ZustandIcon,
 };
