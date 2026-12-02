@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client';
-import { Profile, Project, Skill } from '@my-app/database';
+import { ContactMessage, Profile, Project, Skill } from '@my-app/database';
 import {
     UpdateProjectDTO,
     CreateSkillDTO,
@@ -65,7 +65,15 @@ export class AdminService {
         });
     }
 
-    // static async getContactMessages(): Promise<SuccessResponse<ContactMessage[]> | ErrorResponse> {
-    //     return apiClient<ContactMessage[]>('/contact');
-    // }
+    //contacts
+    static async getContactMessages(): Promise<ContactMessage[]> {
+        const response = await apiClient<ContactMessage[]>('/contact');
+        return response.data;
+    }
+
+    static async deleteContactMessage(id: string): Promise<SuccessResponse<ContactMessage> | ErrorResponse> {
+        return apiClient<ContactMessage>(`/contact/${id}`, {
+            method: 'DELETE',
+        });
+    }
 }

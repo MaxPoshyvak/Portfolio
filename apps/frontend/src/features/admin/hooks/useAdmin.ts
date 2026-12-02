@@ -83,3 +83,20 @@ export const useUpdateProfile = () => {
         },
     });
 };
+
+export const useGetContactMessages = () => {
+    return useQuery({
+        queryKey: ['contact-messages'],
+        queryFn: () => AdminService.getContactMessages(),
+    });
+};
+
+export const useDeleteContactMessage = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string) => AdminService.deleteContactMessage(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['contact-messages'] });
+        },
+    });
+};

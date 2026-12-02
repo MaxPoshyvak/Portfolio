@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, User, FolderGit2, Sparkles, Mail } from 'lucide-react';
 import type { AdminSection } from './AdminSidebar.types';
+import { useGetContactMessages } from '@/features/admin/hooks/useAdmin';
 
 export type { AdminSection } from './AdminSidebar.types';
 
@@ -21,6 +22,9 @@ export default function AdminSidebar({
     active: AdminSection;
     onChange: (section: AdminSection) => void;
 }) {
+    const { data: messages } = useGetContactMessages();
+    const inboxCount = messages?.length ?? 0;
+
     return (
         <div className="flex h-full w-full flex-col p-5">
             <Link href="/admin" className="mb-8 flex items-center gap-2 px-1 text-xl font-bold tracking-tight">
@@ -47,7 +51,17 @@ export default function AdminSidebar({
                                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                             }`}>
                             <Icon className="h-[18px] w-[18px]" />
-                            {item.label}
+                            <span className="flex-1">{item.label}</span>
+                            {item.id === 'contacts' && inboxCount > 0 && (
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                        isActive
+                                            ? 'bg-white/20 text-white'
+                                            : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                                    }`}>
+                                    {inboxCount}
+                                </span>
+                            )}
                         </button>
                     );
                 })}

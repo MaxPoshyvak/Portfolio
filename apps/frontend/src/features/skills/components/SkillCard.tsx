@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Skill } from '@my-app/database';
 import { CATEGORY_META } from './categories';
 import SkillLevelMeter from './SkillLevelMeter';
+import SkillGlyph from './showcase/icons/SkillGlyph';
 
 export default function SkillCard({ skill }: { skill: Skill }) {
     const category = (CATEGORY_META as Record<string, (typeof CATEGORY_META)[keyof typeof CATEGORY_META]>)[
@@ -35,7 +36,7 @@ export default function SkillCard({ skill }: { skill: Skill }) {
                                     className="h-7 w-7 rounded-md object-cover"
                                 />
                             ) : (
-                                <span className="leading-none">{skill.icon || skill.name.charAt(0).toUpperCase()}</span>
+                                <SkillGlyph skill={skill} className="h-6 w-6" />
                             )}
                         </div>
                         <div>

@@ -6,6 +6,7 @@ import SectionHeading from '../ui/SectionHeading';
 import { useGetProjects } from '@/features/projects/hooks/useProjects';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import { useGetProfileData } from '@/features/hero/hooks/useHero';
+import { useGetContactMessages } from '@/features/admin/hooks/useAdmin';
 import type { AdminSection } from '../AdminSidebar.types';
 
 const container: Variants = {
@@ -26,6 +27,7 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
     const { data: projects } = useGetProjects();
     const { data: skills } = useGetSkills();
     const { data: profile } = useGetProfileData();
+    const { data: messages } = useGetContactMessages();
 
     const stats = [
         {
@@ -35,6 +37,7 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
             gradient: 'from-indigo-500 to-purple-500',
         },
         { label: 'Skills', value: skills?.length ?? '—', icon: Sparkles, gradient: 'from-purple-500 to-pink-500' },
+        { label: 'Inbox', value: messages?.length ?? '—', icon: Mail, gradient: 'from-sky-500 to-indigo-500' },
         { label: 'Profile', value: profile?.fullName ? 'Set' : '—', icon: User, gradient: 'from-pink-500 to-rose-500' },
     ];
 
@@ -76,7 +79,7 @@ export default function OverviewSection({ onNavigate }: { onNavigate: (s: AdminS
                 </motion.div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {stats.map((stat) => {
                         const Icon = stat.icon;
                         return (
