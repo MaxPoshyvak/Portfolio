@@ -14,6 +14,7 @@
         "@tailwindcss/postcss": "^4.3.3",
         "@tanstack/react-query": "latest",
         "framer-motion": "^12.42.2",
+        "hubsnag": "^0.1.0",
         "lucide-react": "^1.25.0",
         "next": "latest",
         "react": "latest",

@@ -4,6 +4,7 @@ import './globals.css';
 import AdminEasterEgg from '@/components/shared/AdminEasterEgg';
 import Terminal from '@/components/shared/Terminal';
 import StickyCursor from '@/components/ui/StickyCursor';
+import ErrorReporter from '@/components/shared/ErrorReporter';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 />
             </head>
             <body>
+                <ErrorReporter />
                 <QueryProvider>
                     {children}
                     <StickyCursor />

@@ -25,6 +25,7 @@
         "@types/jsonwebtoken": "^9.0.10",
         "bcryptjs": "^3.0.3",
         "cookie-parser": "^1.4.7",
+        "hubsnag": "^0.1.0",
         "i": "^0.3.7",
         "jsonwebtoken": "^9.0.3",
         "octokit": "^5.0.5",
