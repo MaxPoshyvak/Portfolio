@@ -1,0 +1,7 @@
+# Copied to /opt/proxy/caddy/sites/portfolio.caddy on the VM.
+portfolio.88-96-34-23.sslip.io {
+	encode zstd gzip
+	reverse_proxy portfolio-api:4000 {
+		lb_try_duration 20s
+	}
+}

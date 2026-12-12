@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+.turbo
+**/.turbo
+# A stale incremental cache without dist/ makes tsc emit nothing
+**/*.tsbuildinfo
+packages/database/generated
+.git
+.kilo
+
+# Never bake secrets into images
+**/.env*
+!**/.env.example

@@ -11,6 +11,10 @@ const envSchema = z.object({
     GITHUB_TOKEN: z.string().min(10),
     OPENROUTER_API_KEY: z.string().min(10),
     CLIENT_URL: z.string().url(),
+    // Error tracking (Project Hub). Optional: without a key the SDK stays off.
+    PROJECT_HUB_KEY: z.string().min(10).optional(),
+    PROJECT_HUB_ENDPOINT: z.string().url().default('https://project-hub.88-96-34-23.sslip.io/api'),
+    GIT_SHA: z.string().optional(),
 });
 
 const _env = envSchema.safeParse(process.env);
