@@ -27,7 +27,7 @@
 
 ## ✨ Ключові можливості
 
-- **Інтерактивний термінал Dev Mode (`` ` ``):** Плаваючий bash-оверлей з командами `whoami`, `skills`, `ls projects`, `clear`, `sudo`, `admin`, а також `ask <питання>` на базі OpenRouter AI (`xiaomi/mimo-v2.5`) із захистом від спаму (`5 запитів/хв`).
+- **Інтерактивний термінал Dev Mode (`` ` ``):** Плаваючий bash-оверлей з командами `whoami`, `skills`, `ls projects`, `clear`, `sudo`, `admin`, а також `ask <питання>` на базі OpenRouter AI (`deepseek/deepseek-v4.1-flash-1214`) із захистом від спаму (`5 запитів/хв`).
 - **Scrollytelling-секція навичок у стилі Apple:** 4-рівнева зафіксована scroll-анімація на Framer Motion (`useScroll` / `useTransform`) із підтримкою `prefers-reduced-motion`, адаптивним мобільним режимом і фільтрацією за категоріями (`frontend`, `backend`, `db`, `tools`).
 - **Синхронізація з GitHub + кастомне редагування:** NestJS-сервіс підтягує публічні репозиторії через Octokit (`@octokit/rest`), зберігаючи при цьому власні описи, обкладинки, теги, перемикачі видимості та метрики Frontend/Backend у PostgreSQL.
 - **Прихований Matrix Easter Egg та адмін-панель (`/admin`):** Введення слова `admin` запускає HTML5 Canvas ефект «Матриці» з CRT-анімацією ввімкнення та авторизацією через JWT у HTTP-only cookies для керування профілем, проєктами, навичками й повідомленнями.

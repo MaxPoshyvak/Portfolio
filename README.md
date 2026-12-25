@@ -27,7 +27,7 @@ An interactive full-stack developer portfolio built as a **Turborepo + Bun** mon
 
 ## ✨ Key Features
 
-- **Interactive Dev Mode Terminal (`` ` ``):** Floating terminal overlay supporting `whoami`, `skills`, `ls projects`, `clear`, `sudo`, `admin`, and `ask <question>` backed by OpenRouter AI (`xiaomi/mimo-v2.5`) with rate limiting (`5 req/min`).
+- **Interactive Dev Mode Terminal (`` ` ``):** Floating terminal overlay supporting `whoami`, `skills`, `ls projects`, `clear`, `sudo`, `admin`, and `ask <question>` backed by OpenRouter AI (`deepseek/deepseek-v4.1-flash-1214`) with rate limiting (`5 req/min`).
 - **Apple-Style Scrollytelling Skills Showcase:** 4-stage pinned scroll journey powered by Framer Motion (`useScroll` / `useTransform`), complete with reduced-motion and mobile fallbacks plus category filtering (`frontend`, `backend`, `db`, `tools`).
 - **GitHub Sync + Curated Overrides:** NestJS service fetches public repositories via Octokit (`@octokit/rest`) and preserves custom descriptions, cover images, tags, visibility toggles, and Frontend/Backend stack meters in PostgreSQL.
 - **Hidden Matrix Easter Egg & Admin CMS (`/admin`):** Typing `admin` launches an HTML5 Canvas binary rain + CRT power-on login modal using JWTs stored in HTTP-only cookies to manage profile info, projects, skills, and contact messages.
