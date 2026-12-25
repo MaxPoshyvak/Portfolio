@@ -24,7 +24,7 @@ async function bootstrap() {
     app.use(cookieParser());
     app.useGlobalFilters(new ErrorReportingFilter(app.get(HttpAdapterHost).httpAdapter));
     app.enableCors({
-        origin: [env.CLIENT_URL, 'https://poshyvak.vercel.app'],
+        origin: [env.CLIENT_URL, 'https://poshyvak.vercel.app', ...env.PREVIEW_ORIGINS],
         credentials: true,
     });
     const config = new DocumentBuilder()

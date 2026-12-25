@@ -19,6 +19,7 @@ Docker, the `proxy` network and the Caddy proxy are already installed (see Proje
     | `GITHUB_TOKEN`       |                                                             |
     | `OPENROUTER_API_KEY` |                                                             |
     | `CLIENT_URL`         | frontend origin for CORS, no trailing slash                 |
+    | `PREVIEW_ORIGINS`    | optional, extra exact origins for CORS, comma separated     |
     | `PROJECT_HUB_KEY`    | error tracking                                              |
     | `GIT_SHA`            | optional, release name in error reports                     |
     | `SMTP_USER`          | Gmail address that sends contact form messages              |
