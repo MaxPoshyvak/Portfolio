@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { Skill } from '@my-app/database';
 import { useTranslations } from 'next-intl';
 import { CATEGORY_META, isSkillCategory } from './categories';
-import SkillLevelMeter from './SkillLevelMeter';
 import SkillGlyph from './showcase/icons/SkillGlyph';
 
 export default function SkillCard({ skill }: { skill: Skill }) {
@@ -57,10 +56,6 @@ export default function SkillCard({ skill }: { skill: Skill }) {
                             {t('since', { year: String(skill.year) })}
                         </span>
                     )}
-                </div>
-
-                <div className="mt-6">
-                    <SkillLevelMeter level={skill.level} gradient={category.gradient} />
                 </div>
             </div>
         </div>
