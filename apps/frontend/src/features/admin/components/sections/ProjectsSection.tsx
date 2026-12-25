@@ -168,7 +168,7 @@ function ProjectGridCard({
 }
 
 export default function ProjectsSection() {
-    const { data: projects, isLoading } = useGetProjectsAdmin();
+    const { data: projects, isLoading, error } = useGetProjectsAdmin();
     const editProject = useEditProject();
     const sync = useSyncProjects();
     const syncProject = useSyncProject();
@@ -269,6 +269,12 @@ export default function ProjectsSection() {
                     {sync.isPending ? 'Syncing…' : 'Sync new GitHub projects'}
                 </button>
             </div>
+
+            {error && (
+                <p role="alert" className="mb-6 text-sm font-medium text-rose-600 dark:text-rose-400">
+                    Failed to load projects: {error.message}
+                </p>
+            )}
 
             {isLoading ? (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
