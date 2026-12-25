@@ -1,6 +1,7 @@
 'use client';
 
-import { SKILL_CATEGORIES, CATEGORY_META, SkillCategory } from './categories';
+import { useTranslations } from 'next-intl';
+import { SKILL_CATEGORIES, SkillCategory } from './categories';
 
 export type FilterValue = SkillCategory | 'all';
 
@@ -13,9 +14,10 @@ export default function CategoryFilter({
     counts: Record<FilterValue, number>;
     onChange: (value: FilterValue) => void;
 }) {
+    const t = useTranslations('skills.categories');
     const tabs: { value: FilterValue; label: string }[] = [
-        { value: 'all', label: 'All' },
-        ...SKILL_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_META[c].label })),
+        { value: 'all', label: t('all') },
+        ...SKILL_CATEGORIES.map((c) => ({ value: c, label: t(c) })),
     ];
 
     return (

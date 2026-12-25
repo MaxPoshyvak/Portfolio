@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
 import Reveal from '@/components/ui/Reveal';
@@ -8,7 +9,8 @@ import { useGetProjects } from '@/features/projects/hooks/useProjects';
 import ProjectsGrid from '@/features/projects/components/ProjectsGrid';
 
 export default function ProjectsPage() {
-    const { data: projects, isLoading, isError, error } = useGetProjects();
+    const t = useTranslations('projects');
+    const { data: projects, isLoading, isError } = useGetProjects();
 
     return (
         <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
@@ -25,20 +27,19 @@ export default function ProjectsPage() {
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
                             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                {projects ? `${projects.length} projects` : 'Portfolio'}
+                                {projects ? t('count', { count: projects.length }) : t('badge')}
                             </span>
                         </span>
 
                         <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
-                            My <br className="hidden lg:block" />
+                            {t('titleStart')} <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-                                Projects
+                                {t('titleAccent')}
                             </span>
                         </h1>
 
                         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                            A collection of full-stack applications, libraries and experiments built with modern web
-                            technologies.
+                            {t('intro')}
                         </p>
                     </Reveal>
 
@@ -58,9 +59,7 @@ export default function ProjectsPage() {
                     {isError && (
                         <Reveal direction="up">
                             <div className="text-center py-20">
-                                <p className="text-lg font-medium text-rose-500">
-                                    Failed to load projects: {(error as Error)?.message}
-                                </p>
+                                <p className="text-lg font-medium text-rose-500">{t('loadError')}</p>
                             </div>
                         </Reveal>
                     )}
@@ -70,7 +69,7 @@ export default function ProjectsPage() {
                         <Reveal direction="up">
                             <div className="text-center py-20">
                                 <p className="text-lg text-slate-500 dark:text-slate-400">
-                                    No projects yet. Sync them from GitHub to get started.
+                                    {t('empty')}
                                 </p>
                             </div>
                         </Reveal>

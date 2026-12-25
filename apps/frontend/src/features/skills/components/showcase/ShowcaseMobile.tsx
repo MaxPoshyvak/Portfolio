@@ -2,7 +2,7 @@
 
 import type { Skill } from '@my-app/database';
 import type { LevelMeta } from './levels';
-import { LEVELS } from './levels';
+import { useLevels } from './levels';
 import AppleStage from './AppleStage';
 import SkillBadge from './SkillBadge';
 import Reveal from '@/components/ui/Reveal';
@@ -36,11 +36,12 @@ function LevelHeadingStatic({ meta }: { meta: LevelMeta }) {
 }
 
 export default function ShowcaseMobile({ groups }: { groups: Skill[][] }) {
+    const levels = useLevels();
     const staticProgress = useMotionValue(0);
 
     return (
         <div className="space-y-8">
-            {LEVELS.map((lvl, i) => {
+            {levels.map((lvl, i) => {
                 const sk = groups[i] ?? [];
                 return (
                     <section

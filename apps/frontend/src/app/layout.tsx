@@ -6,17 +6,22 @@ import Terminal from '@/components/shared/Terminal';
 import StickyCursor from '@/components/ui/StickyCursor';
 import ErrorReporter from '@/components/shared/ErrorReporter';
 import { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { detectLocaleScript } from '@/i18n/config';
 
-export const metadata: Metadata = {
-    title: 'Max Poshyvak — Full-Stack Developer',
-    description:
-        'Portfolio of Maksym Poshyvak, Full-Stack Developer specializing in Next.js, TypeScript, and modern web technologies.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('meta');
+    return { title: t('title'), description: t('description') };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+    const locale = await getLocale();
+
     return (
-        <html lang="uk" suppressHydrationWarning>
+        <html lang={locale} suppressHydrationWarning>
             <head>
+                <script dangerouslySetInnerHTML={{ __html: detectLocaleScript }} />
                 <script
                     dangerouslySetInnerHTML={{
                         __html: `
@@ -33,12 +38,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </head>
             <body>
                 <ErrorReporter />
-                <QueryProvider>
-                    {children}
-                    <StickyCursor />
-                    <AdminEasterEgg />
-                    <Terminal />
-                </QueryProvider>
+                <NextIntlClientProvider>
+                    <QueryProvider>
+                        {children}
+                        <StickyCursor />
+                        <AdminEasterEgg />
+                        <Terminal />
+                    </QueryProvider>
+                </NextIntlClientProvider>
             </body>
         </html>
     );

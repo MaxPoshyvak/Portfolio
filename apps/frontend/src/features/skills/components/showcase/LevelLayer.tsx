@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, useTransform, type MotionValue } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import type { Skill } from '@my-app/database';
 import type { LevelMeta } from './levels';
 import AppleStage from './AppleStage';
@@ -23,6 +24,7 @@ export default function LevelLayer({
     isActive?: boolean;
     isNear?: boolean;
 }) {
+    const t = useTranslations('skills');
     const seg = 1 / 4;
     const enter = index * seg;
     const exit = (index + 1) * seg;
@@ -123,7 +125,7 @@ export default function LevelLayer({
                                 <>
                                     <span className="text-slate-300 dark:text-slate-700">·</span>
                                     <span className="text-slate-600 dark:text-slate-300 font-semibold">
-                                        {skills.length} tools
+                                        {t('tools', { count: skills.length })}
                                     </span>
                                 </>
                             )}
@@ -156,7 +158,7 @@ export default function LevelLayer({
                     className="absolute bottom-14 left-1/2 z-20 -translate-x-1/2 px-6 text-center">
                     <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 dark:bg-slate-900/85 border border-slate-200/70 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-lg">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-                        Production-grade architecture · Scroll down for full toolbox
+                        {t('finale')}
                     </span>
                 </motion.div>
             )}

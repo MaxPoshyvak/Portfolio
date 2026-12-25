@@ -17,20 +17,30 @@ export default function ProfileSection() {
     const { notify } = useToast();
 
     const [fullName, setFullName] = useState('');
+    const [fullNameUk, setFullNameUk] = useState('');
     const [bio, setBio] = useState('');
+    const [bioUk, setBioUk] = useState('');
     const [photoUrl, setPhotoUrl] = useState('');
 
     useEffect(() => {
         if (profile) {
             setFullName(profile.fullName ?? '');
+            setFullNameUk(profile.fullNameUk ?? '');
             setBio(profile.bio ?? '');
+            setBioUk(profile.bioUk ?? '');
             setPhotoUrl(profile.photoUrl ?? '');
         }
     }, [profile]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const dto: UpdateProfileDTO = { fullName, bio, photoUrl: photoUrl || null };
+        const dto: UpdateProfileDTO = {
+            fullName,
+            fullNameUk: fullNameUk || null,
+            bio,
+            bioUk: bioUk || null,
+            photoUrl: photoUrl || null,
+        };
         try {
             await updateProfile.mutateAsync(dto);
             notify('Profile updated successfully', 'success');
@@ -64,6 +74,12 @@ export default function ProfileSection() {
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="John Doe"
                     />
+                    <TextField
+                        data-magnetic="true"
+                        label="Full name in Ukrainian"
+                        value={fullNameUk}
+                        onChange={(e) => setFullNameUk(e.target.value)}
+                    />
                     <TextArea
                         data-magnetic="true"
                         label="Bio"
@@ -71,6 +87,13 @@ export default function ProfileSection() {
                         value={bio}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder="A short introduction…"
+                    />
+                    <TextArea
+                        data-magnetic="true"
+                        label="Bio in Ukrainian"
+                        rows={4}
+                        value={bioUk}
+                        onChange={(e) => setBioUk(e.target.value)}
                     />
                     <TextField
                         data-magnetic="true"

@@ -17,6 +17,7 @@
         "hubsnag": "^0.1.0",
         "lucide-react": "^1.25.0",
         "next": "latest",
+        "next-intl": "^4.17.5",
         "react": "latest",
         "react-dom": "latest",
         "react-parallax-tilt": "^1.7.333",

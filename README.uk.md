@@ -31,6 +31,7 @@
 - **Scrollytelling-секція навичок у стилі Apple:** 4-рівнева зафіксована scroll-анімація на Framer Motion (`useScroll` / `useTransform`) із підтримкою `prefers-reduced-motion`, адаптивним мобільним режимом і фільтрацією за категоріями (`frontend`, `backend`, `db`, `tools`).
 - **Синхронізація з GitHub + кастомне редагування:** NestJS-сервіс підтягує публічні репозиторії через Octokit (`@octokit/rest`), зберігаючи при цьому власні описи, обкладинки, теги, перемикачі видимості та метрики Frontend/Backend у PostgreSQL.
 - **Прихований Matrix Easter Egg та адмін-панель (`/admin`):** Введення слова `admin` запускає HTML5 Canvas ефект «Матриці» з CRT-анімацією ввімкнення та авторизацією через JWT у HTTP-only cookies для керування профілем, проєктами, навичками й повідомленнями.
+- **Дві мови, одна адреса:** українська чи англійська обирається за мовами браузера та країною, кнопка в шапці змінює вибір. Тексти лежать у `apps/frontend/messages`.
 - **Тактильний UI та мікроанімації:** Інерційний магнітний курсор (`[data-magnetic="true"]`), картки проєктів з 3D-нахилом (`react-parallax-tilt`), перемикання світлої/темної теми без мерехтіння та glassmorphism-стилізація.
 
 ---
@@ -165,7 +166,7 @@ bun run build   # Повна збірка застосунків і спільн
 **Maksym Poshyvak** — Full-Stack Developer
 
 - GitHub: [@MaxPoshyvak](https://github.com/MaxPoshyvak)
-- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-86971837a)
+- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-dev)
 - Email: `max.poshyvak.dev@gmail.com`
 
 Проєкт поширюється за ліцензією **MIT**.

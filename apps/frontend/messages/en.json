@@ -1,0 +1,149 @@
+{
+    "meta": {
+        "title": "Max Poshyvak — Full-Stack Developer",
+        "description": "Portfolio of Maksym Poshyvak, Full-Stack Developer specializing in Next.js, TypeScript, and modern web technologies."
+    },
+    "header": {
+        "home": "Home",
+        "projects": "Projects",
+        "skills": "Skills",
+        "contact": "Contact",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "toggleTheme": "Toggle dark mode",
+        "switchLanguage": "Перемкнути на українську"
+    },
+    "hero": {
+        "available": "Available for new projects",
+        "greeting": "Hi, I'm",
+        "viewWork": "View My Work",
+        "letsTalk": "Let's Talk",
+        "techStack": "Powered by modern tech",
+        "developer": "Developer",
+        "photoAlt": "Photo of Max Poshyvak",
+        "errorTitle": "Oops! Something went wrong.",
+        "errorText": "We couldn't load the profile data at this moment. Please try refreshing the page.",
+        "tryAgain": "Try Again"
+    },
+    "projects": {
+        "count": "{count, plural, one {# project} other {# projects}}",
+        "badge": "Portfolio",
+        "titleStart": "My",
+        "titleAccent": "Projects",
+        "intro": "A collection of full-stack applications, libraries and experiments built with modern web technologies.",
+        "loadError": "Failed to load projects. Please try again later.",
+        "empty": "No projects yet.",
+        "featured": "Featured",
+        "noDescription": "No description provided.",
+        "code": "Code",
+        "live": "Live",
+        "frontend": "Frontend",
+        "backend": "Backend"
+    },
+    "skills": {
+        "count": "{count, plural, one {# skill} other {# skills}}",
+        "badge": "Toolbox",
+        "titleStart": "My",
+        "titleAccent": "Skills",
+        "intro": "A breakdown of the technologies I work with across frontend, backend, databases and tooling.",
+        "browseStart": "Browse the",
+        "browseAccent": "full toolbox",
+        "loadError": "Failed to load skills. Please try again later.",
+        "empty": "No skills added yet.",
+        "since": "since {year}",
+        "categories": {
+            "all": "All",
+            "frontend": "Frontend",
+            "backend": "Backend",
+            "db": "Database",
+            "tools": "Tools"
+        },
+        "tools": "{count, plural, one {# tool} other {# tools}}",
+        "finale": "Production-grade architecture · Scroll down for full toolbox",
+        "navigation": "Skills navigation",
+        "jumpTo": "Jump to {title}",
+        "stage": "Stage {current} / {total}",
+        "scrollHint": "Scroll to enter architecture",
+        "levels": {
+            "1": {
+                "badge": "01 / INTERFACE & CORE",
+                "title": "Modern Web Architecture",
+                "shortTitle": "Modern Web Architecture",
+                "subtitle": "Pixel-perfect interfaces, fluid motion, and responsive systems",
+                "tagline": "Engineered from the ground up for sub-millisecond responsiveness.",
+                "specMetric": "< 16ms",
+                "specLabel": "Frame Target"
+            },
+            "2": {
+                "badge": "02 / REACTIVE ENGINE",
+                "title": "Full-Stack Integration",
+                "shortTitle": "Full-Stack Integration",
+                "subtitle": "High-throughput APIs, server components, and distributed state",
+                "tagline": "Unified frontend logic with robust server-side execution.",
+                "specMetric": "100%",
+                "specLabel": "Type Safety"
+            },
+            "3": {
+                "badge": "03 / DATA INFRASTRUCTURE",
+                "title": "Backend & Data Systems",
+                "shortTitle": "Backend",
+                "subtitle": "Relational databases, ORM architectures, and secure auth",
+                "tagline": "ACID-compliant storage, clean APIs, and enterprise data models.",
+                "specMetric": "Zero Leak",
+                "specLabel": "Data Integrity"
+            },
+            "4": {
+                "badge": "04 / PRODUCTION SCALE",
+                "title": "Architecture & DevOps",
+                "shortTitle": "Architecture",
+                "subtitle": "Continuous delivery, containerization, and production reliability",
+                "tagline": "Production-ready infrastructure built for scale and high availability.",
+                "specMetric": "99.99%",
+                "specLabel": "Availability"
+            }
+        }
+    },
+    "contact": {
+        "badge": "Let's work together",
+        "titleStart": "Get in",
+        "titleAccent": "Touch",
+        "intro": "Have a project in mind or just want to say hi? Fill out the form and I'll get back to you as soon as possible.",
+        "name": "Name",
+        "namePlaceholder": "Your name",
+        "email": "Email",
+        "message": "Message",
+        "messagePlaceholder": "Tell me about your project...",
+        "send": "Send Message",
+        "sending": "Sending...",
+        "success": "Message sent successfully! I'll get back to you soon.",
+        "tooShort": "Please enter a name of at least 2 characters and a message of at least 5.",
+        "rateLimit": "Too many messages. Please wait a minute and try again.",
+        "error": "The message could not be sent. Please try again or email me directly.",
+        "findMe": "Or find me on"
+    },
+    "terminal": {
+        "intro": "Type \"help\" to see available commands.",
+        "tooltip": "Press <key>`</key> for Dev Mode",
+        "open": "Open terminal",
+        "since": "since {year}",
+        "askUsage": "Please provide a question. Usage: ask {question}",
+        "thinking": "AI is thinking...",
+        "aiError": "The AI could not answer. Please try again later.",
+        "rateLimit": "Too many questions. Please wait a minute and try again.",
+        "question": "your_question",
+        "helpWhoami": "about me",
+        "helpAsk": "use AI to ask a question about me",
+        "helpSkills": "my technical skills",
+        "helpProjects": "see my projects",
+        "helpClear": "clear the terminal",
+        "helpSudo": "superuser mode",
+        "loadingProfile": "Loading profile data...",
+        "skillsError": "Failed to load skills.",
+        "projectsError": "Failed to load projects.",
+        "noDescription": "No description provided.",
+        "sudo": "Nice try. This incident will be reported. 🚨",
+        "admin": "Initializing ROOT access...",
+        "askHint": "You can ask me anything. Just type \"ask {question}\" and I will answer you.",
+        "notFound": "Command not found: {command}. Type \"help\" for a list of commands."
+    }
+}

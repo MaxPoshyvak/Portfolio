@@ -72,9 +72,9 @@ export class ProfileService {
     }
 
     async updateProfile(updateProfileDto: UpdateProfileDTO): Promise<SuccessResponse<Profile> | ErrorResponse> {
-        const { fullName, bio, photoUrl } = updateProfileDto;
+        const { fullName, fullNameUk, bio, bioUk, photoUrl } = updateProfileDto;
 
-        if (!fullName && !bio && !photoUrl) {
+        if ([fullName, fullNameUk, bio, bioUk, photoUrl].every((value) => value === undefined)) {
             return {
                 success: false,
                 error: 'No data provided',
@@ -88,7 +88,9 @@ export class ProfileService {
                 },
                 data: {
                     fullName,
+                    fullNameUk,
                     bio,
+                    bioUk,
                     photoUrl,
                 },
             });

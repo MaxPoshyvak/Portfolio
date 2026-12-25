@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import LanguageToggle from '@/components/ui/LanguageToggle';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { navLinks } from '@/lib/data';
 import Link from 'next/dist/client/link';
@@ -17,6 +19,7 @@ export const MenuIcon = ({ isOpen }: { isOpen: boolean }) => (
 );
 
 export default function Header() {
+    const t = useTranslations('header');
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     return (
@@ -35,21 +38,22 @@ export default function Header() {
                     {navLinks.map((link) => (
                         <Link
                             data-magnetic="true"
-                            key={link.name}
+                            key={link.key}
                             href={link.href}
                             className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors">
-                            {link.name}
+                            {t(link.key)}
                         </Link>
                     ))}
                 </nav>
 
                 <div className="flex items-center gap-4">
+                    <LanguageToggle />
                     <ThemeToggle />
 
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                         className="md:hidden p-2 text-slate-600 dark:text-slate-300"
-                        aria-label={isMobileMenuOpen ? 'Open menu' : 'Close menu'}>
+                        aria-label={t(isMobileMenuOpen ? 'closeMenu' : 'openMenu')}>
                         <MenuIcon isOpen={isMobileMenuOpen} />
                     </button>
                 </div>
@@ -60,11 +64,11 @@ export default function Header() {
                     <div className="flex flex-col gap-4">
                         {navLinks.map((link) => (
                             <Link
-                                key={link.name}
+                                key={link.key}
                                 href={link.href}
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="text-base font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-500">
-                                {link.name}
+                                {t(link.key)}
                             </Link>
                         ))}
                     </div>

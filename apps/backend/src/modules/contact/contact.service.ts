@@ -5,6 +5,7 @@ import { getErrorMessage } from '@my-app/types/dist/helpers';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import { z } from 'zod';
+import { ContactMailer } from './contact.mailer';
 
 const contactSchema = z.object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name is too long'),
@@ -14,9 +15,17 @@ const contactSchema = z.object({
 
 @Injectable()
 export class ContactService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly mailer: ContactMailer,
+    ) {}
 
-    async sendContact(contactDto: ContactDTO): Promise<SuccessResponse<ContactMessage> | ErrorResponse> {
+    async sendContact(contactDto: ContactDTO): Promise<SuccessResponse<null> | ErrorResponse> {
+        // A filled honeypot means a bot: answer as usual, but save and send nothing.
+        if (contactDto?.website) {
+            return { success: true, data: null, message: 'Message sent successfully' };
+        }
+
         const parsed = contactSchema.safeParse(contactDto);
         if (!parsed.success) {
             const firstIssue = parsed.error.issues[0]?.message || 'Invalid contact form data';
@@ -36,9 +45,11 @@ export class ContactService {
                     message,
                 },
             });
+            // The message is already saved, so the visitor neither waits for the email nor sees its errors.
+            void this.mailer.notify(contactMessage);
             return {
                 success: true,
-                data: contactMessage,
+                data: null,
                 message: 'Message sent successfully',
             };
         } catch (error) {
