@@ -10,27 +10,30 @@ import {
     UpdateProfileDTO,
 } from '@my-app/types';
 
+/** Goes through this site, which adds the login: see app/api/admin. */
+const adminClient = <T>(endpoint: string, options?: RequestInit) => apiClient<T>(endpoint, options, '/api/admin');
+
 export class AdminService {
     //projects
     static async getProjectsAdmin(): Promise<Project[]> {
-        const response = await apiClient<Project[]>('/projects/admin');
+        const response = await adminClient<Project[]>('/projects/admin');
         return response.data;
     }
 
     static async syncProjects(): Promise<SuccessResponse<SyncProjectsResponse> | ErrorResponse> {
-        return apiClient<SyncProjectsResponse>('/projects/sync/new', {
+        return adminClient<SyncProjectsResponse>('/projects/sync/new', {
             method: 'POST',
         });
     }
 
     static async syncProjectByGithubId(githubId: number): Promise<SuccessResponse<Project> | ErrorResponse> {
-        return apiClient<Project>(`/projects/sync/${githubId}`, {
+        return adminClient<Project>(`/projects/sync/${githubId}`, {
             method: 'POST',
         });
     }
 
     static async editProject(id: string, data: UpdateProjectDTO): Promise<SuccessResponse<Project> | ErrorResponse> {
-        return apiClient<Project>(`/projects/${id}`, {
+        return adminClient<Project>(`/projects/${id}`, {
             method: 'PATCH',
             body: JSON.stringify(data),
         });
@@ -38,20 +41,20 @@ export class AdminService {
 
     //skills
     static async addSkill(createSkillDto: CreateSkillDTO): Promise<SuccessResponse<Skill> | ErrorResponse> {
-        return apiClient<Skill>('/skills', {
+        return adminClient<Skill>('/skills', {
             method: 'POST',
             body: JSON.stringify(createSkillDto),
         });
     }
 
     static async deleteSkill(id: string): Promise<SuccessResponse<Skill> | ErrorResponse> {
-        return apiClient<Skill>(`/skills/${id}`, {
+        return adminClient<Skill>(`/skills/${id}`, {
             method: 'DELETE',
         });
     }
 
     static async updateSkill(id: string, dto: UpdateSkillDTO): Promise<SuccessResponse<Skill> | ErrorResponse> {
-        return apiClient<Skill>(`/skills/${id}`, {
+        return adminClient<Skill>(`/skills/${id}`, {
             method: 'PATCH',
             body: JSON.stringify(dto),
         });
@@ -59,7 +62,7 @@ export class AdminService {
 
     //profile
     static async updateProfile(updateProfileDto: UpdateProfileDTO): Promise<SuccessResponse<Profile> | ErrorResponse> {
-        return apiClient<Profile>('/profile', {
+        return adminClient<Profile>('/profile', {
             method: 'PATCH',
             body: JSON.stringify(updateProfileDto),
         });
@@ -67,12 +70,12 @@ export class AdminService {
 
     //contacts
     static async getContactMessages(): Promise<ContactMessage[]> {
-        const response = await apiClient<ContactMessage[]>('/contact');
+        const response = await adminClient<ContactMessage[]>('/contact');
         return response.data;
     }
 
     static async deleteContactMessage(id: string): Promise<SuccessResponse<ContactMessage> | ErrorResponse> {
-        return apiClient<ContactMessage>(`/contact/${id}`, {
+        return adminClient<ContactMessage>(`/contact/${id}`, {
             method: 'DELETE',
         });
     }

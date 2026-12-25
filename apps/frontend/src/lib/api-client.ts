@@ -10,13 +10,17 @@ export class ApiError extends Error {
     }
 }
 
-export const apiClient = async <T>(endpoint: string, options: RequestInit = {}): Promise<SuccessResponse<T>> => {
+export const apiClient = async <T>(
+    endpoint: string,
+    options: RequestInit = {},
+    baseUrl: string = env.NEXT_PUBLIC_API_URL,
+): Promise<SuccessResponse<T>> => {
     const headers = {
         'Content-Type': 'application/json',
         ...options.headers,
     };
 
-    const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${endpoint}`, {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
         ...options,
         headers,
         credentials: 'include',
@@ -24,10 +28,7 @@ export const apiClient = async <T>(endpoint: string, options: RequestInit = {}):
 
     if (!response.ok) {
         if (response.status === 401) {
-            // window.location.href = '/login';
-
-            throw new Error('Unauthorized access. Redirecting to login page...');
-            // return new Promise(() => {});
+            throw new ApiError('Your login has expired. Open /admin again to log in.', 401);
         } else if (response.status === 429) {
             throw new ApiError('Rate limit exceeded. Please wait 1 minute before asking again.', 429);
         }
