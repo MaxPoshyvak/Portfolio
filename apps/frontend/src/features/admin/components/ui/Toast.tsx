@@ -20,7 +20,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const STYLES: Record<ToastType, string> = {
     success: 'bg-emerald-600',
     error: 'bg-rose-600',
-    info: 'bg-slate-800',
+    info: 'bg-slate-700',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -28,9 +28,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
     const notify = useCallback((message: string, type: ToastType = 'info') => {
         const id = Date.now() + Math.random();
-        setToasts(prev => [...prev, { id, message, type }]);
+        setToasts((prev) => [...prev, { id, message, type }]);
         setTimeout(() => {
-            setToasts(prev => prev.filter(t => t.id !== id));
+            setToasts((prev) => prev.filter((t) => t.id !== id));
         }, 3500);
     }, []);
 
@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {children}
             <div className="pointer-events-none fixed bottom-6 right-6 z-[100] flex flex-col items-end gap-2">
                 <AnimatePresence initial={false}>
-                    {toasts.map(toast => (
+                    {toasts.map((toast) => (
                         <motion.div
                             key={toast.id}
                             layout
@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                             animate={{ x: 0, opacity: 1, scale: 1 }}
                             exit={{ x: '120%', opacity: 0, scale: 0.95 }}
                             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                            className={`pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium text-white shadow-xl ${STYLES[toast.type]}`}>
+                            className={`pointer-events-auto rounded-md px-4 py-3 text-sm font-medium text-white ${STYLES[toast.type]}`}>
                             {toast.message}
                         </motion.div>
                     ))}

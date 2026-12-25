@@ -18,7 +18,9 @@ export default function AdminEasterEgg() {
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) return;
-            setKeys((prev) => (prev + e.key).slice(-5).toLowerCase());
+            // The physical key, so the word also works with the Ukrainian layout on
+            const letter = e.code?.startsWith('Key') ? e.code.slice(3) : e.key;
+            setKeys((prev) => (prev + letter).slice(-5).toLowerCase());
         };
 
         window.addEventListener('keydown', handleKeyDown);
@@ -32,6 +34,13 @@ export default function AdminEasterEgg() {
 
         window.addEventListener('trigger-admin-easter-egg', handleCustomTrigger as EventListener);
         return () => window.removeEventListener('trigger-admin-easter-egg', handleCustomTrigger as EventListener);
+    }, []);
+
+    // Сторінка /admin без входу повертає сюди з ?login
+    useEffect(() => {
+        if (!new URLSearchParams(window.location.search).has('login')) return;
+        window.history.replaceState(null, '', window.location.pathname);
+        triggerAdminFlow();
     }, []);
 
     // 2. Активація

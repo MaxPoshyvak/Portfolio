@@ -6,12 +6,17 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 export async function loginAdminAction(loginDto: LoginDTO): Promise<SuccessResponse<AuthResponse> | ErrorResponse> {
-    const response = await apiClient<AuthResponse>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(loginDto),
-    });
-
-    const data = response.data;
+    let data: AuthResponse;
+    try {
+        const response = await apiClient<AuthResponse>('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(loginDto),
+        });
+        data = response.data;
+    } catch (error: unknown) {
+        // Next.js hides the text of errors thrown by server actions in production, so return it instead
+        return { success: false, error: getErrorMessage(error) };
+    }
 
     (await cookies()).set({
         name: 'token',

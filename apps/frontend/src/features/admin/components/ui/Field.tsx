@@ -1,24 +1,18 @@
 import { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes, ReactNode } from 'react';
 
 const base =
-    'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none transition';
+    'w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none transition';
 
 function Label({ label, children }: { label: string; children: ReactNode }) {
     return (
         <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {label}
-            </span>
+            <span className="mb-1.5 block text-sm text-slate-500 dark:text-slate-400">{label}</span>
             {children}
         </label>
     );
 }
 
-export function TextField({
-    label,
-    className,
-    ...props
-}: { label?: string } & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, className, ...props }: { label?: string } & InputHTMLAttributes<HTMLInputElement>) {
     const input = <input className={`${base} ${className ?? ''}`} {...props} />;
     return label ? <Label label={label}>{input}</Label> : input;
 }

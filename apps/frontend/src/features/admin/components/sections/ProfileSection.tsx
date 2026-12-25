@@ -50,38 +50,31 @@ export default function ProfileSection() {
     };
 
     if (isLoading) {
-        return <div className="h-40 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-slate-800/60" />;
+        return <div className="h-40 animate-pulse rounded-lg bg-slate-200/60 dark:bg-slate-800/60" />;
     }
 
     return (
         <div>
-            <SectionHeading
-                title="Profile"
-                badge="Content"
-                subtitle="Edit the headline information shown on your landing page."
-            />
+            <SectionHeading title="Profile" subtitle="Edit the headline information shown on your landing page." />
 
             <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, ease: 'easeOut' }}
-                className="rounded-3xl border border-slate-200/50 bg-white/60 p-6 shadow-xl backdrop-blur-xl dark:border-slate-800/50 dark:bg-slate-900/60 sm:p-8">
+                className="rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 sm:p-8">
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <TextField
-                        data-magnetic="true"
                         label="Full name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="John Doe"
                     />
                     <TextField
-                        data-magnetic="true"
                         label="Full name in Ukrainian"
                         value={fullNameUk}
                         onChange={(e) => setFullNameUk(e.target.value)}
                     />
                     <TextArea
-                        data-magnetic="true"
                         label="Bio"
                         rows={4}
                         value={bio}
@@ -89,14 +82,12 @@ export default function ProfileSection() {
                         placeholder="A short introduction…"
                     />
                     <TextArea
-                        data-magnetic="true"
                         label="Bio in Ukrainian"
                         rows={4}
                         value={bioUk}
                         onChange={(e) => setBioUk(e.target.value)}
                     />
                     <TextField
-                        data-magnetic="true"
                         label="Photo URL"
                         value={photoUrl}
                         onChange={(e) => setPhotoUrl(e.target.value)}
@@ -116,10 +107,9 @@ export default function ProfileSection() {
 
                     <div className="flex justify-end">
                         <button
-                            data-magnetic="true"
                             type="submit"
                             disabled={updateProfile.isPending}
-                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                            className="inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 disabled:opacity-60">
                             <Save className="h-4 w-4" />
                             {updateProfile.isPending ? 'Saving…' : 'Save changes'}
                         </button>

@@ -31,19 +31,19 @@ export default function Modal({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}>
-                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
+                    <div className="absolute inset-0 bg-slate-900/60" onClick={onClose} />
                     <motion.div
-                        className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                        className="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
                         initial={{ opacity: 0, scale: 0.95, y: 14 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 14 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}>
                         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
+                            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
                             <button
                                 onClick={onClose}
                                 aria-label="Close"
-                                className="text-2xl leading-none text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200">
+                                className="text-2xl leading-none text-slate-500 dark:text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200">
                                 &times;
                             </button>
                         </div>

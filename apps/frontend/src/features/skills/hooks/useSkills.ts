@@ -5,10 +5,11 @@ import { CreateSkillDTO, UpdateSkillDTO } from '@my-app/types';
 import { Skill } from '@my-app/database';
 import { SkillsService } from '../api/skills.service';
 
-export const useGetSkills = () => {
+export const useGetSkills = (initialData?: Skill[]) => {
     return useQuery({
         queryKey: ['skills'],
         queryFn: () => SkillsService.getSkills(),
+        initialData,
     });
 };
 

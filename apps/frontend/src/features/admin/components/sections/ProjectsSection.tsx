@@ -83,8 +83,8 @@ function ProjectGridCard({
     return (
         <motion.div
             variants={cardVariant}
-            className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/50 bg-white/60 shadow-xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:border-slate-800/50 dark:bg-slate-900/60">
-            <div className="relative h-36 w-full overflow-hidden bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500">
+            className="group relative flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-slate-900">
+            <div className="relative h-36 w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
                 {isImage ? (
                     <Image
                         src={project.coverImage as string}
@@ -95,21 +95,21 @@ function ProjectGridCard({
                     />
                 ) : (
                     <div className="absolute inset-0 flex items-center justify-center opacity-30">
-                        <span className="text-5xl font-black text-white">{'</>'}</span>
+                        <span className="text-5xl font-semibold text-slate-900 dark:text-white">{'</>'}</span>
                     </div>
                 )}
                 {project.featured && (
-                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-indigo-600 backdrop-blur-sm dark:bg-slate-900/90 dark:text-indigo-300">
-                        ⭐ Featured
+                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-indigo-600 dark:bg-slate-900/90 dark:text-indigo-300">
+                        Featured
                     </span>
                 )}
                 {project.language && (
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-900/40 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-900/40 px-3 py-1 text-xs font-medium text-white">
                         {project.language}
                     </span>
                 )}
                 {!isOn && (
-                    <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
+                    <span className="absolute bottom-3 left-3 rounded-full bg-slate-900/70 px-3 py-1 text-xs font-semibold text-amber-300">
                         Hidden
                     </span>
                 )}
@@ -117,7 +117,9 @@ function ProjectGridCard({
 
             <div className="flex flex-1 flex-col p-6">
                 <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{project.name}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+                        {project.name}
+                    </h3>
                     <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
                         <Star className="h-4 w-4" /> {project.stars}
                     </span>
@@ -148,14 +150,14 @@ function ProjectGridCard({
                         />
                         <span
                             className={`text-xs font-semibold ${
-                                isOn ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-500'
+                                isOn ? 'text-emerald-500' : 'text-slate-500 dark:text-slate-400'
                             }`}>
                             {isOn ? 'Enabled' : 'Disabled'}
                         </span>
                     </div>
                     <button
                         onClick={() => onEdit(project)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
+                        className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200">
                         <Pencil className="h-4 w-4" />
                         Edit
                     </button>
@@ -255,16 +257,14 @@ export default function ProjectsSection() {
         <div>
             <SectionHeading
                 title="Projects"
-                badge="Content"
                 subtitle="Sync repositories from GitHub and fine-tune how each one appears on the site."
             />
 
             <div className="mb-6 flex justify-end">
                 <button
-                    data-magnetic="true"
                     onClick={handleSync}
                     disabled={sync.isPending}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                    className="inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 disabled:opacity-60">
                     <RefreshCw className={`h-4 w-4 ${sync.isPending ? 'animate-spin' : ''}`} />
                     {sync.isPending ? 'Syncing…' : 'Sync new GitHub projects'}
                 </button>
@@ -273,7 +273,7 @@ export default function ProjectsSection() {
             {isLoading ? (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     {Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="h-72 animate-pulse rounded-3xl bg-slate-200/60 dark:bg-slate-800/60" />
+                        <div key={i} className="h-72 animate-pulse rounded-lg bg-slate-200/60 dark:bg-slate-800/60" />
                     ))}
                 </div>
             ) : (
@@ -302,7 +302,7 @@ export default function ProjectsSection() {
                 {form && (
                     <div className="space-y-4">
                         {editing?.githubId != null && (
-                            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10">
+                            <div className="rounded-md border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10">
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -314,10 +314,9 @@ export default function ProjectsSection() {
                                         </p>
                                     </div>
                                     <button
-                                        data-magnetic="true"
                                         type="button"
                                         onClick={() => setConfirmSync(true)}
-                                        className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-3.5 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg">
+                                        className="inline-flex shrink-0 items-center gap-2 rounded-md px-3.5 py-2 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200">
                                         <RefreshCw className="h-4 w-4" />
                                         Sync from GitHub
                                     </button>
@@ -326,20 +325,17 @@ export default function ProjectsSection() {
                         )}
 
                         <TextField
-                            data-magnetic="true"
                             label="Name"
                             value={form.name}
                             onChange={(e) => setForm({ ...form, name: e.target.value })}
                         />
                         <TextArea
-                            data-magnetic="true"
                             label="Custom description"
                             rows={3}
                             value={form.customDesc}
                             onChange={(e) => setForm({ ...form, customDesc: e.target.value })}
                         />
                         <TextArea
-                            data-magnetic="true"
                             label="Ukrainian description"
                             rows={3}
                             value={form.descUk}
@@ -347,13 +343,11 @@ export default function ProjectsSection() {
                         />
                         <div className="grid grid-cols-2 gap-4">
                             <TextField
-                                data-magnetic="true"
                                 label="Language"
                                 value={form.language}
                                 onChange={(e) => setForm({ ...form, language: e.target.value })}
                             />
                             <NumberField
-                                data-magnetic="true"
                                 label="Stars"
                                 value={form.stars}
                                 onChange={(e) => setForm({ ...form, stars: Number(e.target.value) })}
@@ -361,74 +355,63 @@ export default function ProjectsSection() {
                         </div>
                         <div className="grid grid-cols-3 gap-4">
                             <NumberField
-                                data-magnetic="true"
                                 label="Frontend %"
                                 value={form.frontendPct}
                                 disabled={form.pctAuto}
                                 onChange={(e) => setForm({ ...form, frontendPct: Number(e.target.value) })}
                             />
                             <NumberField
-                                data-magnetic="true"
                                 label="Backend %"
                                 value={form.backendPct}
                                 disabled={form.pctAuto}
                                 onChange={(e) => setForm({ ...form, backendPct: Number(e.target.value) })}
                             />
                             <NumberField
-                                data-magnetic="true"
                                 label="Complexity"
                                 value={form.complexity}
                                 onChange={(e) => setForm({ ...form, complexity: Number(e.target.value) })}
                             />
                         </div>
                         <CheckboxField
-                            data-magnetic="true"
                             label="Calculate percentages from GitHub"
                             checked={form.pctAuto}
                             onChange={(checked) => setForm({ ...form, pctAuto: checked })}
                         />
                         <TextField
-                            data-magnetic="true"
                             label="Separate backend repository (owner/name)"
                             value={form.backendRepo}
                             onChange={(e) => setForm({ ...form, backendRepo: e.target.value })}
                         />
                         <TextField
-                            data-magnetic="true"
                             label="Cover image URL"
                             value={form.coverImage}
                             onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
                         />
                         <TextField
-                            data-magnetic="true"
                             label="Tags (comma separated)"
                             value={form.tags}
                             onChange={(e) => setForm({ ...form, tags: e.target.value })}
                         />
                         <CheckboxField
-                            data-magnetic="true"
                             label="Featured on homepage"
                             checked={form.featured}
                             onChange={(checked) => setForm({ ...form, featured: checked })}
                         />
                         <CheckboxField
-                            data-magnetic="true"
                             label="Visible on site"
                             checked={form.turnOn}
                             onChange={(checked) => setForm({ ...form, turnOn: checked })}
                         />
                         <div className="flex justify-end gap-2 pt-2">
                             <button
-                                data-magnetic="true"
                                 onClick={() => setEditing(null)}
-                                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                                 Cancel
                             </button>
                             <button
-                                data-magnetic="true"
                                 onClick={handleSave}
                                 disabled={editProject.isPending}
-                                className="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                                className="rounded-md px-4 py-2 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 disabled:opacity-60">
                                 {editProject.isPending ? 'Saving…' : 'Save'}
                             </button>
                         </div>
@@ -438,22 +421,20 @@ export default function ProjectsSection() {
 
             <Modal open={confirmSync} onClose={() => setConfirmSync(false)} title="Sync from GitHub?">
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    This will overwrite the project&apos;s GitHub-derived fields (description, language, stars,
-                    links and automatic percentages) with the live data from the connected repository. Custom edits
-                    such as the name, description override, tags, cover image and visibility will be kept. Continue?
+                    This will overwrite the project&apos;s GitHub-derived fields (description, language, stars, links
+                    and automatic percentages) with the live data from the connected repository. Custom edits such as
+                    the name, description override, tags, cover image and visibility will be kept. Continue?
                 </p>
                 <div className="mt-6 flex justify-end gap-2">
                     <button
-                        data-magnetic="true"
                         onClick={() => setConfirmSync(false)}
-                        className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                        className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
                         Cancel
                     </button>
                     <button
-                        data-magnetic="true"
                         onClick={handleConfirmSync}
                         disabled={syncProject.isPending}
-                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 transition-all hover:shadow-lg disabled:opacity-60">
+                        className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm bg-slate-900 font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200 disabled:opacity-60">
                         <RefreshCw className={`h-4 w-4 ${syncProject.isPending ? 'animate-spin' : ''}`} />
                         {syncProject.isPending ? 'Syncing…' : 'Confirm sync'}
                     </button>
