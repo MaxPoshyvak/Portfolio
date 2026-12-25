@@ -2,6 +2,11 @@ import { env } from 'src/config/env';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
+// OpenRouter tries them in order, so the terminal keeps working when a model is removed.
+const MODELS = ['deepseek/deepseek-v4.1-flash-1214', 'openai/gpt-6-luna'];
+// Answers are at most 50 words. Without a limit OpenRouter reserves credits for the longest possible answer.
+const MAX_TOKENS = 300;
+
 interface OpenRouterResponse {
     choices?: Array<{
         message?: {
@@ -19,7 +24,9 @@ async function callOpenRouter(systemPrompt: string, userPrompt: string): Promise
                 Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
             },
             body: JSON.stringify({
-                model: 'xiaomi/mimo-v2.5',
+                models: MODELS,
+                max_tokens: MAX_TOKENS,
+                reasoning: { enabled: false },
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt },
