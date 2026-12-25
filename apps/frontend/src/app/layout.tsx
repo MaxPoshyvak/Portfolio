@@ -2,17 +2,35 @@ import { QueryProvider } from '@/lib/query-client';
 import { ReactNode } from 'react';
 import './globals.css';
 import AdminEasterEgg from '@/components/shared/AdminEasterEgg';
-import Terminal from '@/components/shared/Terminal';
-import StickyCursor from '@/components/ui/StickyCursor';
 import ErrorReporter from '@/components/shared/ErrorReporter';
-import { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { detectLocaleScript } from '@/i18n/config';
+import { siteUrl } from '@/lib/data';
+
+export const viewport: Viewport = { themeColor: '#050d12' };
 
 export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('meta');
-    return { title: t('title'), description: t('description') };
+    const [t, locale] = await Promise.all([getTranslations('meta'), getLocale()]);
+    const title = t('title');
+    const description = t('description');
+
+    return {
+        metadataBase: new URL(siteUrl),
+        title,
+        description,
+        authors: [{ name: 'Max Poshyvak', url: siteUrl }],
+        openGraph: {
+            type: 'website',
+            siteName: 'Max Poshyvak',
+            url: '/',
+            title,
+            description,
+            locale: locale === 'uk' ? 'uk_UA' : 'en_US',
+        },
+        twitter: { card: 'summary_large_image', title, description },
+    };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -41,9 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <NextIntlClientProvider>
                     <QueryProvider>
                         {children}
-                        <StickyCursor />
                         <AdminEasterEgg />
-                        <Terminal />
                     </QueryProvider>
                 </NextIntlClientProvider>
             </body>

@@ -6,7 +6,6 @@ import { useGetProjects } from '@/features/projects/hooks/useProjects';
 import { useAskAI, useGetProfileData } from '@/features/hero/hooks/useHero';
 import Link from 'next/link';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
-import { TerminalSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/api-client';
 import { profileText, projectDescription } from '@/i18n/localized';
@@ -53,7 +52,7 @@ export default function Terminal() {
     // Слухач для клавіші " ` "
     useEffect(() => {
         const handleToggle = (e: KeyboardEvent) => {
-            if (e.key === '`') {
+            if (e.key === '`' || e.code === 'Backquote') {
                 e.preventDefault();
                 setIsOpen((prev) => !prev);
             }
@@ -252,30 +251,6 @@ export default function Terminal() {
 
     return (
         <>
-            {/* Плаваюча кнопка виклику (анімовано зникає, коли термінал відкритий) */}
-            <button
-                data-magnetic="true"
-                onClick={() => setIsOpen(true)}
-                aria-label={t('open')}
-                className={`fixed bottom-6 right-6 z-40 p-3.5 bg-black/60 backdrop-blur-xl border border-green-500/40 text-green-400 rounded-xl shadow-[0_0_20px_rgba(0,255,0,0.15)] hover:bg-green-500/20 hover:border-green-400 hover:text-green-300 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group
-                    ${isOpen ? 'opacity-0 scale-50 translate-y-8 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'}
-                `}>
-                <TerminalSquare size={20} className="drop-shadow-[0_0_5px_rgba(0,255,0,0.5)]" />
-
-                <span className="absolute right-full top-1/2 -translate-y-1/2 mr-4 px-3 py-1.5 bg-[#0a0a0a]/90 backdrop-blur-md border border-green-500/20 text-green-400 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none font-mono shadow-xl translate-x-2 group-hover:translate-x-0">
-                    {t.rich('tooltip', {
-                        key: (chunks) => (
-                            <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white drop-shadow-md">{chunks}</kbd>
-                        ),
-                    })}
-                </span>
-
-                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60"></span>
-                    <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-green-500 border-2 border-black"></span>
-                </span>
-            </button>
-
             {/* Само вікно терміналу */}
             {isRendered && (
                 <div

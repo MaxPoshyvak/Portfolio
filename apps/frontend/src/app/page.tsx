@@ -1,27 +1,9 @@
-import Header from '@/components/shared/Header';
-import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
-import Reveal from '@/components/ui/Reveal';
-import HeroContentContainer from '@/features/hero/components/HeroContentContainer';
-import TechStackPills from '@/features/hero/components/TechStackPills';
+import type { Metadata } from 'next';
+import RiverPage from '@/features/river/components/RiverPage';
 
-export default function PortfolioHero() {
-    return (
-        <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
-            <Header />
-            <BackgroundBlobs />
+// /projects, /skills and /contact are places on one page, so for search engines there is one address
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-            <main
-                className="relative flex items-center justify-center min-h-[calc(100dvh-5rem)] overflow-hidden"
-                id="home">
-                <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-                    <Reveal direction="up" duration={0.7}>
-                        <HeroContentContainer />
-                    </Reveal>
-                    <Reveal direction="up" delay={0.15} duration={0.7}>
-                        <TechStackPills />
-                    </Reveal>
-                </div>
-            </main>
-        </div>
-    );
+export default function HomePage() {
+    return <RiverPage start="top" />;
 }

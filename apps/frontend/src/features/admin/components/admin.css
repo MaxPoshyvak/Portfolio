@@ -1,0 +1,91 @@
+/* The admin panel in the colours of the site: Tailwind's palette is replaced inside .admin. */
+html:has(.admin),
+body:has(.admin) {
+    background: #eef5f6;
+}
+html.dark:has(.admin),
+.dark body:has(.admin) {
+    background: #061821;
+}
+.admin {
+    font-family: var(--font-river), 'Segoe UI', sans-serif;
+    color-scheme: light;
+
+    /* river */
+    --color-slate-50: #eef5f6;
+    --color-slate-100: #e1ecee;
+    --color-slate-200: #cddde1;
+    --color-slate-300: #b3cad0;
+    --color-slate-400: #87a3ab;
+    --color-slate-500: #55737c;
+    --color-slate-600: #3f5e68;
+    --color-slate-700: #2a4853;
+    --color-slate-800: #1a3a47;
+    --color-slate-900: #0b2530;
+    --color-slate-950: #061821;
+
+    /* lantern */
+    --color-indigo-50: #fff4e6;
+    --color-indigo-200: #fbd0a0;
+    --color-indigo-300: #ffc684;
+    --color-indigo-400: #f8ac5c;
+    --color-indigo-500: #f0913a;
+    --color-indigo-600: #a84d0c;
+
+    /* water in the daylight */
+    --color-emerald-500: #2c948d;
+    --color-emerald-600: #1f716c;
+}
+.dark .admin {
+    color-scheme: dark;
+}
+.admin :is(button, select) {
+    cursor: pointer;
+}
+.admin :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+.admin-link {
+    position: relative;
+}
+.admin-link svg,
+.admin-boat svg:last-child {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: 7px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+.admin-link path,
+.admin-boat svg:last-child path {
+    vector-effect: non-scaling-stroke;
+}
+.admin-link path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.35s;
+}
+.admin [aria-current] .admin-link path {
+    stroke-dashoffset: 0;
+}
+.admin-boat {
+    position: relative;
+    margin: 0 12px 14px;
+    color: var(--color-slate-400);
+}
+.admin-boat svg:first-child {
+    display: block;
+    width: 52px;
+    margin-left: 24px;
+    filter: drop-shadow(0 0 1px rgb(11 37 48 / 0.5));
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-link path {
+        transition: none;
+    }
+}

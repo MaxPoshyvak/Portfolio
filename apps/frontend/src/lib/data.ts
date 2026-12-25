@@ -1,11 +1,5 @@
-export const navLinks = [
-    { key: 'home', href: '/' },
-    { key: 'projects', href: '/projects' },
-    { key: 'skills', href: '/skills' },
-    { key: 'contact', href: '/contact' },
-] as const;
-
-export const techStack = ['TypeScript', 'Next.js', 'React', 'Tailwind CSS', 'NestJS', 'PostgreSQL', 'Bun'];
+/** The main address. The site also opens on other domains, and search engines should know which one counts. */
+export const siteUrl = 'https://poshyvak.vercel.app';
 
 export const socialLinks = {
     github: 'https://github.com/MaxPoshyvak',

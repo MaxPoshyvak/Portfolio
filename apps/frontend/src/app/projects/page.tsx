@@ -1,84 +1,9 @@
-'use client';
+import type { Metadata } from 'next';
+import RiverPage from '@/features/river/components/RiverPage';
 
-import { useTranslations } from 'next-intl';
-import Header from '@/components/shared/Header';
-import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
-import Reveal from '@/components/ui/Reveal';
-import PageTransition from '@/components/ui/PageTransition';
-import { useGetProjects } from '@/features/projects/hooks/useProjects';
-import ProjectsGrid from '@/features/projects/components/ProjectsGrid';
+// /projects, /skills and /contact are places on one page, so for search engines there is one address
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default function ProjectsPage() {
-    const t = useTranslations('projects');
-    const { data: projects, isLoading, isError } = useGetProjects();
-
-    return (
-        <div className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans transition-colors duration-300">
-            <Header />
-            <BackgroundBlobs />
-
-            <PageTransition>
-                <main className="relative z-10 max-w-7xl mx-auto px-6 pt-10 pb-24">
-                    {/* Heading */}
-                    <Reveal direction="up" className="text-center mb-16">
-                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-md mb-6 shadow-sm">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                            </span>
-                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                {projects ? t('count', { count: projects.length }) : t('badge')}
-                            </span>
-                        </span>
-
-                        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
-                            {t('titleStart')} <br className="hidden lg:block" />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-                                {t('titleAccent')}
-                            </span>
-                        </h1>
-
-                        <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                            {t('intro')}
-                        </p>
-                    </Reveal>
-
-                    {/* Loading */}
-                    {isLoading && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                                <div
-                                    key={i}
-                                    className="h-80 rounded-3xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse"
-                                />
-                            ))}
-                        </div>
-                    )}
-
-                    {/* Error */}
-                    {isError && (
-                        <Reveal direction="up">
-                            <div className="text-center py-20">
-                                <p className="text-lg font-medium text-rose-500">{t('loadError')}</p>
-                            </div>
-                        </Reveal>
-                    )}
-
-                    {/* Empty */}
-                    {!isLoading && !isError && projects && projects.length === 0 && (
-                        <Reveal direction="up">
-                            <div className="text-center py-20">
-                                <p className="text-lg text-slate-500 dark:text-slate-400">
-                                    {t('empty')}
-                                </p>
-                            </div>
-                        </Reveal>
-                    )}
-
-                    {/* Grid */}
-                    {projects && projects.length > 0 && <ProjectsGrid projects={projects} />}
-                </main>
-            </PageTransition>
-        </div>
-    );
+    return <RiverPage start="all" />;
 }
