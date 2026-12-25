@@ -165,7 +165,7 @@ bun run build   # Повна збірка застосунків і спільн
 **Maksym Poshyvak** — Full-Stack Developer
 
 - GitHub: [@MaxPoshyvak](https://github.com/MaxPoshyvak)
-- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-86971837a)
+- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-dev)
 - Email: `max.poshyvak.dev@gmail.com`
 
 Проєкт поширюється за ліцензією **MIT**.

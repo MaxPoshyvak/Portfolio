@@ -9,6 +9,6 @@ export const techStack = ['TypeScript', 'Next.js', 'React', 'Tailwind CSS', 'Nes
 
 export const socialLinks = {
     github: 'https://github.com/MaxPoshyvak',
-    linkedin: 'https://www.linkedin.com/in/max-poshyvak-86971837a',
+    linkedin: 'https://www.linkedin.com/in/max-poshyvak-dev',
     email: 'mailto:max.poshyvak.dev@gmail.com',
 };

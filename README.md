@@ -165,7 +165,7 @@ bun run build   # Build all apps and shared packages via Turborepo
 **Maksym Poshyvak** — Full-Stack Developer
 
 - GitHub: [@MaxPoshyvak](https://github.com/MaxPoshyvak)
-- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-86971837a)
+- LinkedIn: [Max Poshyvak](https://www.linkedin.com/in/max-poshyvak-dev)
 - Email: `max.poshyvak.dev@gmail.com`
 
 Released under the **MIT License**.
