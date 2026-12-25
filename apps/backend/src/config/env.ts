@@ -11,6 +11,13 @@ const envSchema = z.object({
     GITHUB_TOKEN: z.string().min(10),
     OPENROUTER_API_KEY: z.string().min(10),
     CLIENT_URL: z.string().url(),
+    // Extra sites allowed to call the API, comma separated, e.g. the Vercel preview address of a branch.
+    // Exact addresses only: anyone can register a similar *.vercel.app name.
+    PREVIEW_ORIGINS: z
+        .string()
+        .default('')
+        .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean))
+        .pipe(z.array(z.string().url())),
     // Error tracking (Project Hub). Optional: without a key the SDK stays off.
     PROJECT_HUB_KEY: z.string().min(10).optional(),
     PROJECT_HUB_ENDPOINT: z.string().url().default('https://project-hub.88-96-34-23.sslip.io/api'),
