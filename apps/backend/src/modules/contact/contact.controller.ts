@@ -13,7 +13,7 @@ export class ContactController {
 
     @UseGuards(ThrottlerGuard)
     @Post()
-    sendContact(@Body() contactDto: ContactDTO): Promise<SuccessResponse<ContactMessage> | ErrorResponse> {
+    sendContact(@Body() contactDto: ContactDTO): Promise<SuccessResponse<null> | ErrorResponse> {
         return this.contactService.sendContact(contactDto);
     }
 

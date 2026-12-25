@@ -28,10 +28,13 @@ model Project {
   projectUrl  String?  @map("project_url")
   description String?
   customDesc  String?  @map("custom_desc")
+  descUk      String?  @map("desc_uk")
   language    String?
   stars       Int      @default(0)
   frontendPct Int      @default(0) @map("frontend_pct")
   backendPct  Int      @default(0) @map("backend_pct")
+  pctAuto     Boolean  @default(true) @map("pct_auto") // рахувати відсотки з GitHub
+  backendRepo String?  @map("backend_repo") // owner/name, якщо бекенд в окремому репозиторії
   complexity  Int      @default(0)
   coverImage  String?  @map("cover_image")
   tags        String[]
@@ -66,11 +69,13 @@ model ContactMessage {
 }
 
 model Profile {
-  id       String  @id @default(cuid())
-  fullName String  @map("full_name")
-  bio      String
-  photoUrl String? @map("photo_url")
-  socials  Json?
+  id         String  @id @default(cuid())
+  fullName   String  @map("full_name")
+  fullNameUk String? @map("full_name_uk")
+  bio        String
+  bioUk      String? @map("bio_uk")
+  photoUrl   String? @map("photo_url")
+  socials    Json?
 
   @@map("profiles")
 }

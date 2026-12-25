@@ -15,6 +15,13 @@ const envSchema = z.object({
     PROJECT_HUB_KEY: z.string().min(10).optional(),
     PROJECT_HUB_ENDPOINT: z.string().url().default('https://project-hub.88-96-34-23.sslip.io/api'),
     GIT_SHA: z.string().optional(),
+    // Contact form emails. Optional: without a user and password messages are only saved to the database.
+    SMTP_HOST: z.string().min(1).default('smtp.gmail.com'),
+    SMTP_PORT: z.coerce.number().int().default(465),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASS: z.string().min(1).optional(),
+    // Where to send them. Defaults to SMTP_USER.
+    CONTACT_EMAIL_TO: z.string().email().optional(),
 });
 
 const _env = envSchema.safeParse(process.env);

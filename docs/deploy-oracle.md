@@ -21,6 +21,11 @@ Docker, the `proxy` network and the Caddy proxy are already installed (see Proje
     | `CLIENT_URL`         | frontend origin for CORS, no trailing slash                 |
     | `PROJECT_HUB_KEY`    | error tracking                                              |
     | `GIT_SHA`            | optional, release name in error reports                     |
+    | `SMTP_USER`          | Gmail address that sends contact form messages              |
+    | `SMTP_PASS`          | Gmail app password (not the account password)               |
+    | `CONTACT_EMAIL_TO`   | optional, where to send them; `SMTP_USER` by default        |
+
+    Without `SMTP_USER` and `SMTP_PASS` messages are only saved and shown in the admin panel. Another provider works too: set `SMTP_HOST` and `SMTP_PORT`.
 
 4. Copy `deploy/portfolio.caddy` to `/opt/proxy/caddy/sites/portfolio.caddy` and reload Caddy:
    `docker exec proxy-caddy-1 caddy reload --config /etc/caddy/Caddyfile`
@@ -30,6 +35,12 @@ Docker, the `proxy` network and the Caddy proxy are already installed (see Proje
 The local `.env` uses the direct host `db.<ref>.supabase.co`, which resolves to IPv6 only. If the VM has no IPv6, use the **Session pooler** string from the Supabase dashboard (Connect): host `aws-*.pooler.supabase.com`, port 5432, user `postgres.<ref>`.
 
 The deploy runs no migrations: the Supabase database is already migrated. Apply new migrations by hand before deploying code that needs them.
+
+```bash
+cd packages/database
+bunx prisma migrate deploy
+node --env-file=.env prisma/seed-translations.mjs # once: Ukrainian texts, skips fields that are already filled in
+```
 
 ## Deploy
 
