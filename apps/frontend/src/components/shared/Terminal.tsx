@@ -7,7 +7,11 @@ import { useAskAI, useGetProfileData } from '@/features/hero/hooks/useHero';
 import Link from 'next/link';
 import { useGetSkills } from '@/features/skills/hooks/useSkills';
 import { TerminalSquare } from 'lucide-react';
-import { getErrorMessage } from '@my-app/types';
+import { useLocale, useTranslations } from 'next-intl';
+import { ApiError } from '@/lib/api-client';
+import { profileText, projectDescription } from '@/i18n/localized';
+
+const INTRO_ID = 1;
 
 interface TerminalLine {
     id: number;
@@ -16,11 +20,15 @@ interface TerminalLine {
 }
 
 export default function Terminal() {
+    const t = useTranslations('terminal');
+    const tCategory = useTranslations('skills.categories');
+    const locale = useLocale();
     const [isOpen, setIsOpen] = useState(false);
     const [isRendered, setIsRendered] = useState(false); // Для плавного зникнення з DOM
     const [input, setInput] = useState('');
     const [history, setHistory] = useState<TerminalLine[]>([
-        { id: 1, text: 'Type "help" to see available commands.', type: 'system' },
+        // Its text is translated when rendered, so it follows a language change.
+        { id: INTRO_ID, text: null, type: 'system' },
     ]);
 
     const endOfTerminalRef = useRef<HTMLDivElement>(null);
@@ -76,7 +84,7 @@ export default function Terminal() {
                             <span className="text-green-400 group-hover:text-green-300 transition-colors">
                                 {skill.name}
                             </span>{' '}
-                            <span className="text-slate-500/70 text-xs">/ since {skill.year}</span>
+                            <span className="text-slate-500/70 text-xs">/ {t('since', { year: String(skill.year) })}</span>
                         </div>
                     ))}
                 </div>
@@ -85,6 +93,7 @@ export default function Terminal() {
     };
 
     const handleCommand = async (cmd: string) => {
+        const question = `<${t('question')}>`;
         const trimmedCmd = cmd.trim().toLowerCase();
 
         if (trimmedCmd === 'clear') {
@@ -98,35 +107,37 @@ export default function Terminal() {
         if (trimmedCmd === '') return;
 
         if (trimmedCmd.startsWith('ask ')) {
-            const question = cmd.slice(4).trim();
+            const userQuestion = cmd.slice(4).trim();
 
-            if (!question) {
+            if (!userQuestion) {
                 setHistory((prev) => [
                     ...prev,
-                    { id: Date.now() + 1, text: 'Please provide a question. Usage: ask <question>', type: 'error' },
+                    { id: Date.now() + 1, text: t('askUsage', { question }), type: 'error' },
                 ]);
                 return;
             }
 
             const loadingId = Date.now() + 1;
-            setHistory((prev) => [...prev, { id: loadingId, text: 'AI is thinking...', type: 'system' }]);
+            setHistory((prev) => [...prev, { id: loadingId, text: t('thinking'), type: 'system' }]);
 
             try {
-                const response = await askAI(question);
+                const response = await askAI(userQuestion);
 
                 setHistory((prev) =>
                     prev.map((line) => (line.id === loadingId ? { ...line, text: response, type: 'output' } : line)),
                 );
             } catch (error) {
+                const aiErrorText = t(error instanceof ApiError && error.status === 429 ? 'rateLimit' : 'aiError');
                 setHistory((prev) =>
                     prev.map((line) =>
-                        line.id === loadingId ? { ...line, text: getErrorMessage(error), type: 'error' } : line,
+                        line.id === loadingId ? { ...line, text: aiErrorText, type: 'error' } : line,
                     ),
                 );
             }
             return;
         }
 
+        const profileInfo = profile && profileText(profile, locale);
         let output: React.ReactNode = '';
         let type: TerminalLine['type'] = 'output';
 
@@ -135,54 +146,54 @@ export default function Terminal() {
                 output = (
                     <div className="flex flex-col gap-1">
                         <div>
-                            <span className="text-green-400 font-medium">whoami</span> - about me
+                            <span className="text-green-400 font-medium">whoami</span> - {t('helpWhoami')}
                         </div>
                         <div>
-                            <span className="text-green-400 font-medium">ask {'<your_question>'}</span> - use AI to ask
-                            a question about me
+                            <span className="text-green-400 font-medium">ask {question}</span> -{' '}
+                            {t('helpAsk')}
                         </div>
                         <div>
-                            <span className="text-green-400 font-medium">skills</span> - My technical skills
+                            <span className="text-green-400 font-medium">skills</span> - {t('helpSkills')}
                         </div>
                         <div>
-                            <span className="text-green-400 font-medium">ls projects</span> - See my projects
+                            <span className="text-green-400 font-medium">ls projects</span> - {t('helpProjects')}
                         </div>
                         <div>
-                            <span className="text-green-400 font-medium">clear</span> - Clear the terminal
+                            <span className="text-green-400 font-medium">clear</span> - {t('helpClear')}
                         </div>
                         <div>
-                            <span className="text-green-400 font-medium">sudo</span> - Superuser mode
+                            <span className="text-green-400 font-medium">sudo</span> - {t('helpSudo')}
                         </div>
                     </div>
                 );
                 break;
             case 'whoami':
-                output = profile ? (
+                output = profileInfo ? (
                     <span className="text-gray-300">
                         <span className="text-green-400 font-bold drop-shadow-[0_0_8px_rgba(0,255,0,0.3)]">
-                            {profile.fullName}
+                            {profileInfo.fullName}
                         </span>{' '}
-                        — {profile.bio}
+                        — {profileInfo.bio}
                     </span>
                 ) : (
-                    <span className="text-yellow-500 animate-pulse">Loading profile data...</span>
+                    <span className="text-yellow-500 animate-pulse">{t('loadingProfile')}</span>
                 );
                 break;
             case 'skills':
                 output = skillsError ? (
-                    <span className="text-red-500">Failed to load skills.</span>
+                    <span className="text-red-500">{t('skillsError')}</span>
                 ) : (
                     <div className="flex flex-col gap-2 mt-1">
-                        {renderSkillsByCategory('Frontend', 'frontend')}
-                        {renderSkillsByCategory('Backend', 'backend')}
-                        {renderSkillsByCategory('Database', 'database')}
-                        {renderSkillsByCategory('Tools', 'tools')}
+                        {renderSkillsByCategory(tCategory('frontend'), 'frontend')}
+                        {renderSkillsByCategory(tCategory('backend'), 'backend')}
+                        {renderSkillsByCategory(tCategory('db'), 'db')}
+                        {renderSkillsByCategory(tCategory('tools'), 'tools')}
                     </div>
                 );
                 break;
             case 'ls projects':
                 output = projectsError ? (
-                    <span className="text-red-500">Failed to load projects.</span>
+                    <span className="text-red-500">{t('projectsError')}</span>
                 ) : (
                     <div className="flex flex-col gap-3 mt-1">
                         {projects?.map((project) => (
@@ -197,7 +208,7 @@ export default function Terminal() {
                                 </Link>
 
                                 <div className="text-slate-400 mt-1 text-xs line-clamp-2">
-                                    {project?.customDesc ?? project.description ?? 'No description provided.'}
+                                    {projectDescription(project, locale) || t('noDescription')}
                                 </div>
                             </div>
                         ))}
@@ -207,11 +218,11 @@ export default function Terminal() {
                 break;
             case 'sudo':
             case 'sudo su':
-                output = 'Nice try. This incident will be reported. 🚨';
+                output = t('sudo');
                 type = 'error';
                 break;
             case 'admin':
-                output = 'Initializing ROOT access...';
+                output = t('admin');
                 type = 'system';
                 setTimeout(() => {
                     window.dispatchEvent(new CustomEvent('trigger-admin-easter-egg'));
@@ -219,10 +230,10 @@ export default function Terminal() {
                 }, 800);
                 break;
             case 'ask': // Випадок, коли написали "ask" без питання
-                output = 'You can ask me anything. Just type "ask <your question>" and I will answer you.';
+                output = t('askHint', { question });
                 break;
             default:
-                output = `Command not found: ${trimmedCmd}. Type "help" for a list of commands.`;
+                output = t('notFound', { command: trimmedCmd });
                 type = 'error';
         }
 
@@ -245,14 +256,18 @@ export default function Terminal() {
             <button
                 data-magnetic="true"
                 onClick={() => setIsOpen(true)}
+                aria-label={t('open')}
                 className={`fixed bottom-6 right-6 z-40 p-3.5 bg-black/60 backdrop-blur-xl border border-green-500/40 text-green-400 rounded-xl shadow-[0_0_20px_rgba(0,255,0,0.15)] hover:bg-green-500/20 hover:border-green-400 hover:text-green-300 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group
                     ${isOpen ? 'opacity-0 scale-50 translate-y-8 pointer-events-none' : 'opacity-100 scale-100 translate-y-0'}
                 `}>
                 <TerminalSquare size={20} className="drop-shadow-[0_0_5px_rgba(0,255,0,0.5)]" />
 
                 <span className="absolute right-full top-1/2 -translate-y-1/2 mr-4 px-3 py-1.5 bg-[#0a0a0a]/90 backdrop-blur-md border border-green-500/20 text-green-400 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none font-mono shadow-xl translate-x-2 group-hover:translate-x-0">
-                    Press <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white drop-shadow-md">`</kbd> for Dev
-                    Mode
+                    {t.rich('tooltip', {
+                        key: (chunks) => (
+                            <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white drop-shadow-md">{chunks}</kbd>
+                        ),
+                    })}
                 </span>
 
                 <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
@@ -294,7 +309,7 @@ export default function Terminal() {
                                         ${line.type === 'system' ? 'text-green-500 drop-shadow-[0_0_5px_rgba(0,255,0,0.3)]' : ''}
                                         ${line.type === 'error' ? 'text-red-500 drop-shadow-[0_0_5px_rgba(255,0,0,0.3)]' : ''}
                                     `}>
-                                    {line.text}
+                                    {line.id === INTRO_ID ? t('intro') : line.text}
                                 </div>
                             ))}
 

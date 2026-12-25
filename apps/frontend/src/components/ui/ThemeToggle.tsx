@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 export const SunIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,6 +26,7 @@ export const MoonIcon = () => (
 );
 
 export default function ThemeToggleBtn() {
+    const t = useTranslations('header');
     const [isDark, setIsDark] = useState(false);
     const [mounted, setMounted] = useState(false);
 
@@ -90,7 +92,7 @@ export default function ThemeToggleBtn() {
             data-magnetic="true"
             onClick={toggleTheme}
             className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-            aria-label="Toggle Dark Mode">
+            aria-label={t('toggleTheme')}>
             {isDark ? <SunIcon /> : <MoonIcon />}
         </button>
     );

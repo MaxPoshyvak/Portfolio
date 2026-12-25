@@ -1,10 +1,12 @@
 import Image from 'next/image';
 import { Skill } from '@my-app/database';
-import { CATEGORY_META } from './categories';
+import { useTranslations } from 'next-intl';
+import { CATEGORY_META, isSkillCategory } from './categories';
 import SkillLevelMeter from './SkillLevelMeter';
 import SkillGlyph from './showcase/icons/SkillGlyph';
 
 export default function SkillCard({ skill }: { skill: Skill }) {
+    const t = useTranslations('skills');
     const category = (CATEGORY_META as Record<string, (typeof CATEGORY_META)[keyof typeof CATEGORY_META]>)[
         skill.category
     ] ?? {
@@ -45,14 +47,14 @@ export default function SkillCard({ skill }: { skill: Skill }) {
                             </h3>
                             <span
                                 className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${category.badge}`}>
-                                {category.label}
+                                {isSkillCategory(skill.category) ? t(`categories.${skill.category}`) : category.label}
                             </span>
                         </div>
                     </div>
 
                     {skill.year > 0 && (
                         <span className="shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">
-                            since {skill.year}
+                            {t('since', { year: String(skill.year) })}
                         </span>
                     )}
                 </div>

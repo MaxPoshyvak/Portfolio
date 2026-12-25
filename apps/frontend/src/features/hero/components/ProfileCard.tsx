@@ -1,7 +1,10 @@
 import TiltCard from '@/components/ui/TitlCard';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 export default function ProfileCard({ imageUrl }: { imageUrl: string | null }) {
+    const t = useTranslations('hero');
+
     return (
         <TiltCard className="flex justify-center items-center">
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 animate-float">
@@ -13,7 +16,7 @@ export default function ProfileCard({ imageUrl }: { imageUrl: string | null }) {
                             width={800}
                             height={800}
                             src={imageUrl}
-                            alt="Profile"
+                            alt={t('photoAlt')}
                             className="w-full h-full object-cover rounded-[2rem] bg-slate-200 dark:bg-slate-800"
                         />
                     ) : (
@@ -28,7 +31,7 @@ export default function ProfileCard({ imageUrl }: { imageUrl: string | null }) {
                         </div>
                         <div>
                             <p className="text-sm font-bold text-slate-900 dark:text-white">Full-Stack</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">Developer</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('developer')}</p>
                         </div>
                     </div>
                 </div>

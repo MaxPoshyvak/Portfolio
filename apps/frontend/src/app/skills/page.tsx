@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Header from '@/components/shared/Header';
 import BackgroundBlobs from '@/components/ui/BackgroundBlobs';
 import Reveal from '@/components/ui/Reveal';
@@ -13,7 +14,8 @@ import SkillsShowcase from '@/features/skills/components/showcase/SkillsShowcase
 import { SKILL_CATEGORIES } from '@/features/skills/components/categories';
 
 export default function SkillsPage() {
-    const { data: skills, isLoading, isError, error } = useGetSkills();
+    const t = useTranslations('skills');
+    const { data: skills, isLoading, isError } = useGetSkills();
     const [filter, setFilter] = useState<FilterValue>('all');
 
     const counts = useMemo(() => {
@@ -54,20 +56,19 @@ export default function SkillsPage() {
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
                             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                                {skills ? `${skills.length} skills` : 'Toolbox'}
+                                {skills ? t('count', { count: skills.length }) : t('badge')}
                             </span>
                         </span>
 
                         <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-[1.1]">
-                            My <br className="hidden lg:block" />
+                            {t('titleStart')} <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500">
-                                Skills
+                                {t('titleAccent')}
                             </span>
                         </h1>
 
                         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                            A breakdown of the technologies I work with across frontend, backend, databases and tooling —
-                            ranked by hands-on proficiency.
+                            {t('intro')}
                         </p>
                     </Reveal>
 
@@ -79,9 +80,9 @@ export default function SkillsPage() {
                     <div className={hasShowcase ? 'cv-toolbox-section px-10 -mx-10 py-10 -my-10' : ''}>
                         <Reveal direction="up" className="text-center mb-12">
                             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                                Browse the{' '}
+                                {t('browseStart')}{' '}
                                 <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                                    full toolbox
+                                    {t('browseAccent')}
                                 </span>
                             </h2>
                         </Reveal>
@@ -109,9 +110,7 @@ export default function SkillsPage() {
                     {isError && (
                         <Reveal direction="up">
                             <div className="text-center py-20">
-                                <p className="text-lg font-medium text-rose-500">
-                                    Failed to load skills: {(error as Error)?.message}
-                                </p>
+                                <p className="text-lg font-medium text-rose-500">{t('loadError')}</p>
                             </div>
                         </Reveal>
                     )}
@@ -120,7 +119,7 @@ export default function SkillsPage() {
                     {!isLoading && !isError && skills && skills.length === 0 && (
                         <Reveal direction="up">
                             <div className="text-center py-20">
-                                <p className="text-lg text-slate-500 dark:text-slate-400">No skills added yet.</p>
+                                <p className="text-lg text-slate-500 dark:text-slate-400">{t('empty')}</p>
                             </div>
                         </Reveal>
                     )}

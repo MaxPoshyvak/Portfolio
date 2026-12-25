@@ -27,4 +27,7 @@ export const CATEGORY_META: Record<SkillCategory, { label: string; gradient: str
     },
 };
 
+export const isSkillCategory = (value: string): value is SkillCategory =>
+    SKILL_CATEGORIES.includes(value as SkillCategory);
+
 export type { Skill };

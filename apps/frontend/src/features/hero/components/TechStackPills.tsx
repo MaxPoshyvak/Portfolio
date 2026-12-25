@@ -1,10 +1,13 @@
+import { useTranslations } from 'next-intl';
 import { techStack } from '@/lib/data';
 
 export default function TechStackPills() {
+    const t = useTranslations('hero');
+
     return (
         <div className="mt-24 pt-8 border-t border-slate-200/60 dark:border-slate-800/60 text-center lg:text-left">
             <p className="text-xs text-slate-400 dark:text-slate-500 mb-6 font-semibold uppercase tracking-widest">
-                Powered by modern tech
+                {t('techStack')}
             </p>
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 md:gap-4">
                 {techStack.map((tech) => (

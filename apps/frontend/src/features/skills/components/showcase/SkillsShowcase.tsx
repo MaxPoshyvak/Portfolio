@@ -12,13 +12,15 @@ import {
     type MotionValue,
 } from 'framer-motion';
 import type { Skill } from '@my-app/database';
-import { LEVELS, LEVEL_COUNT, groupByLevel } from './levels';
+import { useTranslations } from 'next-intl';
+import { LEVEL_COUNT, groupByLevel, useLevels } from './levels';
 import LevelLayer from './LevelLayer';
 import ProgressTracker from './ProgressTracker';
 import ShowcaseMobile from './ShowcaseMobile';
 import useMediaQuery from '@/hooks/useMediaQuery';
 
 function ScrollHint({ progress }: { progress: MotionValue<number> }) {
+    const t = useTranslations('skills');
     const opacity = useTransform(progress, [0, 0.045], [1, 0]);
     const y = useTransform(progress, [0, 0.045], [0, 12]);
 
@@ -31,7 +33,7 @@ function ScrollHint({ progress }: { progress: MotionValue<number> }) {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
                 </span>
-                <span className="tracking-wide uppercase text-[10px]">Scroll to enter architecture</span>
+                <span className="tracking-wide uppercase text-[10px]">{t('scrollHint')}</span>
             </div>
 
             <div className="flex h-5 w-3.5 justify-center rounded-full border-2 border-slate-400/60 dark:border-slate-500/60">
@@ -46,7 +48,8 @@ function ScrollHint({ progress }: { progress: MotionValue<number> }) {
 }
 
 function TopChapterBar({ activeLevel, progress }: { activeLevel: number; progress: MotionValue<number> }) {
-    const current = LEVELS[activeLevel] || LEVELS[0];
+    const levels = useLevels();
+    const current = levels[activeLevel] || levels[0];
     const barScale = useTransform(progress, [0, 1], [0.03, 1]);
 
     return (
@@ -61,13 +64,14 @@ function TopChapterBar({ activeLevel, progress }: { activeLevel: number; progres
                 />
             </div>
             <span className="hidden sm:inline text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                {current.title.split('&')[0].trim()}
+                {current.shortTitle}
             </span>
         </div>
     );
 }
 
 function SkillsShowcaseDesktop({ groups }: { groups: Skill[][] }) {
+    const levels = useLevels();
     const sectionRef = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({
         target: sectionRef,
@@ -170,7 +174,7 @@ function SkillsShowcaseDesktop({ groups }: { groups: Skill[][] }) {
                         <LevelLayer
                             key={i}
                             progress={scrollYProgress}
-                            meta={LEVELS[i]}
+                            meta={levels[i]}
                             index={i}
                             skills={sk}
                             isActive={i === activeLevel}

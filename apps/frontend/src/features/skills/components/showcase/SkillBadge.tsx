@@ -1,6 +1,8 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { useTranslations } from 'next-intl';
+import { isSkillCategory } from '../categories';
 import type { Skill } from '@my-app/database';
 import SkillGlyph from './icons/SkillGlyph';
 
@@ -15,6 +17,7 @@ export default function SkillBadge({
     className?: string;
     style?: CSSProperties;
 }) {
+    const t = useTranslations('skills.categories');
     const levelDots = Math.min(4, Math.max(1, skill.level ?? 1));
 
     return (
@@ -47,7 +50,7 @@ export default function SkillBadge({
                 </div>
 
                 <div className="mt-0.5 flex items-center gap-2 text-[11px] font-medium text-slate-400 dark:text-slate-400">
-                    <span className="capitalize">{skill.category}</span>
+                    <span>{isSkillCategory(skill.category) ? t(skill.category) : skill.category}</span>
                     {skill.year > 0 && (
                         <>
                             <span>·</span>

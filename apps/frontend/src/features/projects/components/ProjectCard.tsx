@@ -6,9 +6,13 @@ import Image from 'next/image';
 import TiltCard from '@/components/ui/TitlCard';
 import Link from 'next/link';
 import { Radio } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { projectDescription } from '@/i18n/localized';
 
 export default function ProjectCard({ project, priority = false }: { project: Project; priority?: boolean }) {
-    const description = project.customDesc ?? project.description ?? 'No description provided.';
+    const t = useTranslations('projects');
+    const locale = useLocale();
+    const description = projectDescription(project, locale) || t('noDescription');
 
     return (
         <TiltCard className="flex flex-col h-full">
@@ -33,7 +37,7 @@ export default function ProjectCard({ project, priority = false }: { project: Pr
 
                     {project.featured && (
                         <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 text-xs font-semibold text-indigo-600 dark:text-indigo-300 backdrop-blur-sm">
-                            ⭐ Featured
+                            ⭐ {t('featured')}
                         </span>
                     )}
 
@@ -94,7 +98,7 @@ export default function ProjectCard({ project, priority = false }: { project: Pr
                                 rel="noreferrer"
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                                 <GithubIcon />
-                                Code
+                                {t('code')}
                             </Link>
 
                             {/* 2. Кнопка Live (Акцентна, з градієнтом, світінням та пульсацією) */}
@@ -107,7 +111,7 @@ export default function ProjectCard({ project, priority = false }: { project: Pr
                                     className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-sm font-semibold shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all duration-300">
                                     {/* animate-pulse змусить іконку блимати, наче йде трансляція */}
                                     <Radio strokeWidth={2.5} className="w-4 h-4 text-white animate-pulse" />
-                                    Live
+                                    {t('live')}
                                 </Link>
                             )}
                         </div>

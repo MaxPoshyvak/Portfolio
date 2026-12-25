@@ -17,10 +17,13 @@ import { UpdateProjectDTO } from '@my-app/types';
 type ProjectForm = {
     name: string;
     customDesc: string;
+    descUk: string;
     language: string;
     stars: number;
     frontendPct: number;
     backendPct: number;
+    pctAuto: boolean;
+    backendRepo: string;
     complexity: number;
     featured: boolean;
     turnOn: boolean;
@@ -31,10 +34,13 @@ type ProjectForm = {
 const toForm = (p: Project): ProjectForm => ({
     name: p.name ?? '',
     customDesc: p.customDesc ?? '',
+    descUk: p.descUk ?? '',
     language: p.language ?? '',
     stars: p.stars ?? 0,
     frontendPct: p.frontendPct ?? 0,
     backendPct: p.backendPct ?? 0,
+    pctAuto: p.pctAuto ?? true,
+    backendRepo: p.backendRepo ?? '',
     complexity: p.complexity ?? 0,
     featured: p.featured ?? false,
     turnOn: p.turnOn ?? true,
@@ -219,10 +225,13 @@ export default function ProjectsSection() {
         const dto: UpdateProjectDTO = {
             name: form.name,
             customDesc: form.customDesc || null,
+            descUk: form.descUk || null,
             language: form.language || null,
             stars: Number(form.stars),
             frontendPct: Number(form.frontendPct),
             backendPct: Number(form.backendPct),
+            pctAuto: form.pctAuto,
+            backendRepo: form.backendRepo.trim() || null,
             complexity: Number(form.complexity),
             featured: form.featured,
             turnOn: form.turnOn,
@@ -300,8 +309,8 @@ export default function ProjectsSection() {
                                             GitHub sync
                                         </p>
                                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                                            Refresh name, description, language, stars &amp; link from the live
-                                            repository.
+                                            Refresh description, language, stars, link &amp; code percentages from the
+                                            live repository.
                                         </p>
                                     </div>
                                     <button
@@ -329,6 +338,13 @@ export default function ProjectsSection() {
                             value={form.customDesc}
                             onChange={(e) => setForm({ ...form, customDesc: e.target.value })}
                         />
+                        <TextArea
+                            data-magnetic="true"
+                            label="Ukrainian description"
+                            rows={3}
+                            value={form.descUk}
+                            onChange={(e) => setForm({ ...form, descUk: e.target.value })}
+                        />
                         <div className="grid grid-cols-2 gap-4">
                             <TextField
                                 data-magnetic="true"
@@ -348,12 +364,14 @@ export default function ProjectsSection() {
                                 data-magnetic="true"
                                 label="Frontend %"
                                 value={form.frontendPct}
+                                disabled={form.pctAuto}
                                 onChange={(e) => setForm({ ...form, frontendPct: Number(e.target.value) })}
                             />
                             <NumberField
                                 data-magnetic="true"
                                 label="Backend %"
                                 value={form.backendPct}
+                                disabled={form.pctAuto}
                                 onChange={(e) => setForm({ ...form, backendPct: Number(e.target.value) })}
                             />
                             <NumberField
@@ -363,6 +381,18 @@ export default function ProjectsSection() {
                                 onChange={(e) => setForm({ ...form, complexity: Number(e.target.value) })}
                             />
                         </div>
+                        <CheckboxField
+                            data-magnetic="true"
+                            label="Calculate percentages from GitHub"
+                            checked={form.pctAuto}
+                            onChange={(checked) => setForm({ ...form, pctAuto: checked })}
+                        />
+                        <TextField
+                            data-magnetic="true"
+                            label="Separate backend repository (owner/name)"
+                            value={form.backendRepo}
+                            onChange={(e) => setForm({ ...form, backendRepo: e.target.value })}
+                        />
                         <TextField
                             data-magnetic="true"
                             label="Cover image URL"
@@ -408,9 +438,9 @@ export default function ProjectsSection() {
 
             <Modal open={confirmSync} onClose={() => setConfirmSync(false)} title="Sync from GitHub?">
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    This will overwrite the project&apos;s GitHub-derived fields (name, description, language,
-                    stars and repository link) with the live data from the connected repository. Custom edits
-                    such as the description override, tags, cover image and visibility will be kept. Continue?
+                    This will overwrite the project&apos;s GitHub-derived fields (description, language, stars,
+                    links and automatic percentages) with the live data from the connected repository. Custom edits
+                    such as the name, description override, tags, cover image and visibility will be kept. Continue?
                 </p>
                 <div className="mt-6 flex justify-end gap-2">
                     <button

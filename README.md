@@ -31,6 +31,7 @@ An interactive full-stack developer portfolio built as a **Turborepo + Bun** mon
 - **Apple-Style Scrollytelling Skills Showcase:** 4-stage pinned scroll journey powered by Framer Motion (`useScroll` / `useTransform`), complete with reduced-motion and mobile fallbacks plus category filtering (`frontend`, `backend`, `db`, `tools`).
 - **GitHub Sync + Curated Overrides:** NestJS service fetches public repositories via Octokit (`@octokit/rest`) and preserves custom descriptions, cover images, tags, visibility toggles, and Frontend/Backend stack meters in PostgreSQL.
 - **Hidden Matrix Easter Egg & Admin CMS (`/admin`):** Typing `admin` launches an HTML5 Canvas binary rain + CRT power-on login modal using JWTs stored in HTTP-only cookies to manage profile info, projects, skills, and contact messages.
+- **Two languages, one address:** Ukrainian or English is chosen from the browser languages and country; the header button overrides it. Texts live in `apps/frontend/messages`.
 - **Tactile UI & Micro-Interactions:** Inertial magnetic custom cursor (`[data-magnetic="true"]`), 3D parallax tilt project cards (`react-parallax-tilt`), zero-flicker dark/light mode, and glassmorphic theme styling.
 
 ---

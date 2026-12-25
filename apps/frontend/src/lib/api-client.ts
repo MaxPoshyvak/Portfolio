@@ -1,6 +1,15 @@
 import { env } from '@/env';
 import { ErrorResponse, SuccessResponse } from '@my-app/types';
 
+export class ApiError extends Error {
+    constructor(
+        message: string,
+        readonly status: number,
+    ) {
+        super(message);
+    }
+}
+
 export const apiClient = async <T>(endpoint: string, options: RequestInit = {}): Promise<SuccessResponse<T>> => {
     const headers = {
         'Content-Type': 'application/json',
@@ -20,7 +29,7 @@ export const apiClient = async <T>(endpoint: string, options: RequestInit = {}):
             throw new Error('Unauthorized access. Redirecting to login page...');
             // return new Promise(() => {});
         } else if (response.status === 429) {
-            throw new Error('Rate limit exceeded. Please wait 1 minute before asking again.');
+            throw new ApiError('Rate limit exceeded. Please wait 1 minute before asking again.', 429);
         }
 
         let errorData: Partial<ErrorResponse> = {};
