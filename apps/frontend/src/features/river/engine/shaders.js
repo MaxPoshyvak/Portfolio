@@ -156,3 +156,11 @@ void main(){
  vec2 pl=vec2(q0.x/(w*1.35),q0.y/(h*.36));add+=vec3(1.,.50,.18)*exp(-dot(pl,pl)*1.6)*.20*fl*exp(-max(alt,0.)/h)*(.4+.6*dry);
  add*=W*mix(.25,1.,night);
  o=vec4(col*A*K+add*(1.-A*K*.7),A*K)*fade;}`;
+/** Sparks and drops of water: one point each, a short stroke with round ends inside it. */
+export const SPRAY_VS = `#version 300 es
+in vec2 a,s;in vec4 c;in float r;out vec4 k;out vec2 e;out vec2 z;uniform vec2 R,C;uniform float D;
+void main(){k=c;e=s;z=vec2(r,length(s)+r*2.+2.);gl_PointSize=z.y*D;vec2 m=a+s*.5;gl_Position=vec4(vec2(m.x,R.y-m.y+C.y)/vec2(R.x,C.x)*2.-1.,0,1);}`;
+export const SPRAY_FS = `#version 300 es
+precision highp float;in vec4 k;in vec2 e;in vec2 z;out vec4 o;
+void main(){vec2 p=(gl_PointCoord-.5)*z.y+e*.5;float n=dot(e,e);p-=e*(n>0.?clamp(dot(p,e)/n,0.,1.):0.);
+o=vec4(k.rgb,1)*k.a*smoothstep(z.x+.5,z.x-.5,length(p));}`;

@@ -1,4 +1,6 @@
 import { drawBank } from './bank';
+import { makeMeter } from './meter';
+import { makeSpray } from './spray';
 import { put } from './dom';
 import { makeFloat } from './floats';
 import { glKit, tintOf } from './gl';
@@ -66,8 +68,10 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             root.prepend(ground, box);
             layers.push(ground, box);
         } else {
-            root.append(c);
-            layers.push(c);
+            const box = Object.assign(document.createElement('div'), { className: `scene front ${name}-box` });
+            box.append(c);
+            root.append(box);
+            layers.push(box);
         }
         return c;
     };
@@ -554,8 +558,9 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     }
 
     /* ---------- spray: drops thrown up by things that dive or surface ---------- */
-    const sc = layer('spray'),
-        sx = sc.getContext('2d');
+    const dots = gl && lite ? makeSpray(gl) : null, // on a phone they are a part of the picture
+        sc = dots ? null : layer('spray'),
+        sx = sc && sc.getContext('2d');
     let bits = [];
     function splash(x, y, n, pow, col = '225,242,245') {
         if (calm) return;
@@ -591,15 +596,17 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     const drip = (x, y, y0) => bits.push({ x, y, y0, vx: 0, vy: 10, r: 1 + Math.random() * 1.6, col: '255,214,160' });
     function stepSpray(dt) {
         if (!bits.length) {
-            put(sc, 'visibility', 'hidden');
+            if (sc) put(sc, 'visibility', 'hidden');
             return;
         }
-        if (sc.width !== W || sc.height !== H) {
-            sc.width = W;
-            sc.height = H;
+        if (sc) {
+            if (sc.width !== W || sc.height !== H) {
+                sc.width = W;
+                sc.height = H;
+            }
+            put(sc, 'visibility', 'visible');
+            sx.clearRect(0, 0, W, H);
         }
-        put(sc, 'visibility', 'visible');
-        sx.clearRect(0, 0, W, H);
         bits = bits.filter((b) => {
             if (b.life) {
                 b.life -= dt * b.fade;
@@ -608,6 +615,10 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 b.vy = mix(b.vy, -34, dt * 1.8);
                 b.x += (b.vx + Math.sin(b.life * 14 + b.r * 9) * 16) * dt;
                 b.y += b.vy * dt;
+                if (dots) {
+                    dots.add(b.x, b.y, 0, 0, 255, 120 + 90 * b.life, 40 + 70 * b.life, Math.min(1, b.life * 1.6), b.r);
+                    return true;
+                }
                 sx.fillStyle = `rgba(255,${(120 + 90 * b.life) | 0},${(40 + 70 * b.life) | 0},${Math.min(1, b.life * 1.6)})`;
                 sx.beginPath();
                 sx.arc(b.x, b.y, b.r, 0, 7);
@@ -621,13 +632,19 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 if (b.r > 1.8) drop(b.x, b.y0 - wv, 0.008, -0.14);
                 return false;
             }
-            const l = Math.hypot(b.vx, b.vy) || 1;
+            const l = Math.hypot(b.vx, b.vy) || 1,
+                tx = (-b.vx / l) * Math.min(9, l * 0.018),
+                ty = (-b.vy / l) * Math.min(9, l * 0.018);
+            if (dots) {
+                dots.add(b.x, b.y, tx, ty, ...b.col.split(',').map(Number), 0.85, b.r / 2);
+                return true;
+            }
             sx.strokeStyle = `rgba(${b.col},.85)`;
             sx.lineWidth = b.r;
             sx.lineCap = 'round';
             sx.beginPath();
             sx.moveTo(b.x, b.y);
-            sx.lineTo(b.x - (b.vx / l) * Math.min(9, l * 0.018), b.y - (b.vy / l) * Math.min(9, l * 0.018));
+            sx.lineTo(b.x + tx, b.y + ty);
             sx.stroke();
             return true;
         });
@@ -649,9 +666,11 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         idle = 0,
         shore = '',
         dayOn = null;
+    const meter = location.search.includes('fps') ? makeMeter(root) : null;
     function frame(now) {
         raf = requestAnimationFrame(frame);
-        const y = scrollY;
+        const began = performance.now(),
+            y = scrollY;
         if (y !== lastY || bits.length || wave || (sail && sail.x < W + 160)) stir(now);
         // water that only breathes does not need every frame of a phone: half of them saves the battery
         const rest = lite && now > busyTill;
@@ -690,7 +709,14 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 s.st.classList.toggle('on', stand > 0);
                 s.st.classList.toggle('live', stand > 1);
             }
-            put(s.st, 'opacity', s === AL && W < 760 ? '1' : smooth(0.25, 0.9, r).toFixed(3));
+            put(
+                s.st,
+                'opacity',
+                s === AL && W < 760
+                    ? '1'
+                    : // the title of the skills waits until the view is up
+                      (smooth(0.25, 0.9, r) * (s === SK && W < 760 ? 1 - smooth(0.05, 0.4, tilt) : 1)).toFixed(3),
+            );
             put(s.st, '--r', r > 0.01 ? r.toFixed(3) : '0');
             if (Math.abs(s.d) > 0.001) stir(now);
             if (lite && Math.abs(c - s.a - s.z / 2) < s.z / 2 + H * 1.5) loadCover(s);
@@ -735,12 +761,13 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             onSection(shown);
         }
         {
-            const g =
-                W < 760
-                    ? smooth(AL.a + H * 0.44, AL.a + H * 1.08, c) *
-                      (1 - smooth(AL.a + AL.z - H * 0.42, AL.a + AL.z + H * 0.04, c))
-                    : smooth(AL.a - H * 0.14, AL.a + H * 0.58, c) *
-                      (1 - smooth(AL.a + AL.z - H * 0.66, AL.a + AL.z + H * 0.02, c));
+            const g = PO.hold(AL, c, now, tilt, J || calm)
+                ? 1
+                : W < 760
+                  ? smooth(AL.a + H * 0.44, AL.a + H * 1.08, c) *
+                    (1 - smooth(AL.a + AL.z - H * 0.34, AL.a + AL.z - H * 0.02, c))
+                  : smooth(AL.a - H * 0.14, AL.a + H * 0.58, c) *
+                    (1 - smooth(AL.a + AL.z - H * 0.66, AL.a + AL.z + H * 0.02, c));
             tilt = J ? g : mix(tilt, g, 1 - Math.pow(0.84, k));
             if (tilt < 0.0006 && !g) tilt = 0;
             if (tilt > 0.9994) tilt = 1;
@@ -819,9 +846,11 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         if (gl) {
             render(t, vis);
             FL.render(t, todS, G.f.length ? { t: G.f[G.i].t, nx: G.nx, ny: G.ny } : null, T.none.t, calm);
+            if (dots) dots.draw(W, H, [H + below, below], dpr);
         }
         stepWave(now);
-        if (gl && !rest) tune(now - prev);
+        if (meter) meter(now, performance.now() - began, `${cv.width}x${cv.height} s${bits.length} ${cur.id}`);
+        if (gl && !rest) tune(now - prev, cur === SK ? 1 : 0);
     }
     /** Keeps every frame drawn for a while: something moves. */
     function stir(now = performance.now()) {
@@ -833,10 +862,21 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
      */
     const pace = { sum: 0, n: 0, was: 0, vain: 0, limit: lite ? 21 : 27 };
     let resized = false; // a canvas is empty after a change of size, so it changes right before it is painted
-    function tune(gap) {
+    // lanterns cost more than the rest of the river, so they have a quality of their own
+    const best = [1, lite ? 0.8 : 1];
+    let heavy = 0;
+    function tune(gap, lanterns) {
+        if (lanterns !== heavy) {
+            best[heavy] = quality;
+            heavy = lanterns;
+            resized ||= best[heavy] !== quality;
+            quality = best[heavy];
+            pace.sum = pace.n = pace.was = pace.vain = 0;
+            return;
+        }
         if (gap > 200 || document.hidden) return; // a sleeping tab, not a slow device
         pace.sum += gap;
-        if (++pace.n < 30) return;
+        if (++pace.n < 30 && (pace.sum < 400 || pace.n < 6)) return;
         const mean = pace.sum / pace.n;
         pace.sum = pace.n = 0;
         if (pace.was) {
@@ -869,7 +909,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
      * melts into them at the edges. The border between the two is behind the picture: it may lag half a screen.
      */
     function paintShore(y) {
-        ground.style.transform = `translateY(${Math.round(y - H * 1.5)}px)`;
+        put(ground, 'transform', `translateY(${Math.round((y / H) * 4) * (H / 4) - H * 1.5}px)`);
         const t = Math.round(todS * 48) / 48,
             q = Math.round(tilt * 12) / 12,
             [sky, deep] = [SKY, DEEP].map(

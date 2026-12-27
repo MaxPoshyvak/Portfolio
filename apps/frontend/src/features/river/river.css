@@ -817,8 +817,15 @@ body:has(.river) {
         padding: 0 20px;
         border-radius: 4px;
     }
-    & > .wave {
-        position: fixed;
+    .wave-box {
+        z-index: 20;
+    }
+    .spray-box,
+    .origami-box {
+        z-index: 6;
+    }
+    .wave {
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -938,9 +945,9 @@ body:has(.river) {
     .sheet.gone {
         pointer-events: none;
     }
-    & > .origami,
-    & > .spray {
-        position: fixed;
+    .origami,
+    .spray {
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -1084,6 +1091,7 @@ body:has(.river) {
         section[data-id='all'] {
             height: auto !important;
             margin-top: calc(var(--vh, 100vh) * -0.45);
+            margin-bottom: calc(var(--vh, 100vh) * -0.2);
         }
         section[data-id='all']::after {
             content: '';
@@ -1094,13 +1102,15 @@ body:has(.river) {
             position: sticky;
             inset: 0 auto auto;
             visibility: hidden;
-            padding: calc(84px + var(--safe-t)) 18px calc(var(--vh, 100vh) * 0.42);
+            min-height: var(--vh, 100vh);
+            padding: calc(84px + var(--safe-t)) 18px calc(var(--vh, 100vh) * 0.16);
         }
         .stage.all > * {
             visibility: visible;
         }
         .all h2 {
-            position: static;
+            position: relative;
+            inset: auto;
             transform: none;
             margin-bottom: 20px;
             transition: opacity 0.2s;
@@ -1206,7 +1216,8 @@ body:has(.river) {
     }
 
     /* Safari covers the area under its bars with one flat colour when a fixed element with a visible box touches the
-       edge of the screen. On phones the boxes are hidden and only what is in them is seen. */
+       edge of the screen, and keeps that colour for good. On phones the boxes are hidden and only what is in them is
+       seen. It must have layers of its own (position), or the box counts as visible. */
     &.touch {
         background: none;
     }
@@ -1220,8 +1231,8 @@ body:has(.river) {
         height: calc(var(--vh, 100vh) * 2);
         pointer-events: none;
     }
-    &.touch .scene::before,
-    &.touch .scene::after {
+    &.touch .scene:not(.front)::before,
+    &.touch .scene:not(.front)::after {
         content: '';
         position: absolute;
         left: 0;
@@ -1229,17 +1240,13 @@ body:has(.river) {
         height: 72px;
         visibility: visible;
     }
-    &.touch .scene::before {
+    &.touch .scene:not(.front)::before {
         top: 0;
-        background: var(--sky);
-        -webkit-mask-image: linear-gradient(#000, transparent);
-        mask-image: linear-gradient(#000, transparent);
+        background: linear-gradient(var(--sky), transparent);
     }
-    &.touch .scene::after {
+    &.touch .scene:not(.front)::after {
         bottom: 0;
-        background: var(--deep);
-        -webkit-mask-image: linear-gradient(transparent, #000);
-        mask-image: linear-gradient(transparent, #000);
+        background: linear-gradient(transparent, var(--deep));
     }
     &.touch .stage,
     &.touch header {
@@ -1251,6 +1258,7 @@ body:has(.river) {
         visibility: visible;
     }
     &.touch header > * {
+        position: relative;
         pointer-events: auto;
     }
     @media (hover: none) {

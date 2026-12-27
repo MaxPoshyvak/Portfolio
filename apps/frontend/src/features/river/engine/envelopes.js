@@ -16,7 +16,9 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     let flat = false, // a phone: envelopes lie in the page
         openY = 0,
         fieldTop = 0,
-        fieldLeft = 0;
+        fieldLeft = 0,
+        sunk = false,
+        sunkAt = -1e4;
     let env = [];
     const heads = $$('.all h2');
     let W = 1,
@@ -225,9 +227,23 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
         });
         return 2.45 * H + over;
     }
+    /**
+     * On a phone the envelopes sink first and only then the view goes up. On the way back the view goes down first and
+     * then they come up. True while the camera has to wait.
+     */
+    function hold(sec, c, now, tilt, still) {
+        if (!flat) return false;
+        const past = c > sec.a + sec.z - H * 0.36;
+        if (past && !sunk) {
+            sunk = true;
+            sunkAt = tilt > 0.5 && !still ? now : -1e4;
+        } else if (!past && sunk && (tilt > 0.85 || still || c < sec.a + H)) sunk = false;
+        if (still) sunkAt = -1e4;
+        return sunk && now - sunkAt < 720;
+    }
     function step(sec, c, t, dt, now, calm, wv, tilt, cam, y) {
         if (flat) {
-            const end = c > sec.a + sec.z - H * 0.46,
+            const end = sunk,
                 th = 90 - cam.p * 57.29578,
                 turning = !end && th > 0.15 && c < sec.a + H * 2;
             put(field, 'visibility', tilt > 0.03 ? 'visible' : 'hidden');
@@ -366,6 +382,7 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     }
     return {
         layout,
+        hold,
         step,
         poke,
         close() {
