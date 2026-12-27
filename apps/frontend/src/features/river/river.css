@@ -521,6 +521,8 @@ body:has(.river) {
     .lan,
     .bottle {
         position: absolute;
+        left: 0;
+        top: 0;
         background: none;
         border: 0;
         padding: 0;

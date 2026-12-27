@@ -1,3 +1,4 @@
+import { put } from './dom';
 import { glKit } from './gl';
 import { FLOAT_FS, QUAD_VS } from './shaders';
 
@@ -228,6 +229,11 @@ export function makeFloat(X) {
                 l.hide = m && l.i % 2;
             }
             l.w = l.h * 0.8;
+            if (l.big) {
+                put(l.el, 'width', l.w + 'px');
+                put(l.el, 'height', l.h * 1.12 + 'px');
+                put(l.el, 'z-index', String(Math.round(l.d * 9)));
+            }
         });
         L.sort((a, b) => a.d - b.d);
         // far lights surface first, from the middle outwards, then the big ones come up right in front of you
@@ -236,6 +242,8 @@ export function makeFloat(X) {
         );
         B.w = m ? 150 : clamp(W * 0.165, 170, 250);
         B.h = B.w / 3;
+        put(bb, 'width', B.w + 'px');
+        put(bb, 'height', B.h * 1.5 + 'px');
         B.bx = m ? W * 0.27 : W * 0.04 + B.w * 0.62;
         B.d = m ? 0.79 : 0.4;
     }
@@ -338,7 +346,7 @@ export function makeFloat(X) {
         if (E < 0.4 || level < 1) igT = 0;
         else igT += dt;
         if ((E < 0.4 || lift > 0.02) && dlg) closePaper();
-        sky.style.opacity = (1 - smooth(0.02, 0.12, lift)).toFixed(3);
+        put(sky, 'opacity', (1 - smooth(0.02, 0.12, lift)).toFixed(3));
         const ready = E > 0.4 && lift < 0.03;
         let near = null,
             nd = 34;
@@ -476,7 +484,13 @@ export function makeFloat(X) {
                 }
                 if (l.big) {
                     const vis = ready && l.st === 1 && (calm || l.tm > 0.6);
-                    l.el.style.cssText = `left:${l.x - l.w / 2}px;top:${l.y - l.h * 1.08}px;width:${l.w}px;height:${l.h * 1.12}px;visibility:${vis ? 'visible' : 'hidden'};z-index:${Math.round(l.d * 9)}`;
+                    put(l.el, 'visibility', vis ? 'visible' : 'hidden');
+                    if (vis)
+                        put(
+                            l.el,
+                            'transform',
+                            `translate(${(l.x - l.w / 2).toFixed(1)}px,${(l.y - l.h * 1.08).toFixed(1)}px)`,
+                        );
                 } else if (ready && !open && !l.hide) {
                     const q = Math.hypot(l.x - mouse.x, l.y - l.h * 0.5 - mouse.y);
                     if (q < nd) {
@@ -485,14 +499,19 @@ export function makeFloat(X) {
                     }
                 }
             }
-        else for (const l of L) if (l.big) l.el.style.visibility = 'hidden';
+        else for (const l of L) if (l.big) put(l.el, 'visibility', 'hidden');
         if (
             near &&
             !L.some((l) => l.big && Math.abs(l.x - mouse.x) < l.w / 2 && mouse.y < l.y && mouse.y > l.y - l.h)
         ) {
-            tag.textContent = near.n;
-            tag.style.cssText = `opacity:1;transform:translate(${clamp(near.x, 64, W - 64)}px,${near.y - near.h - 14}px) translate(-50%,-100%)`;
-        } else tag.style.opacity = 0;
+            if (tag.textContent !== near.n) tag.textContent = near.n;
+            put(
+                tag,
+                'transform',
+                `translate(${clamp(near.x, 64, W - 64).toFixed(1)}px,${(near.y - near.h - 14).toFixed(1)}px) translate(-50%,-100%)`,
+            );
+            put(tag, 'opacity', '1');
+        } else put(tag, 'opacity', '0');
         // bottle
         const r = ab.r;
         if (r < 0.4 && noteOn) closeNote();
@@ -560,10 +579,17 @@ export function makeFloat(X) {
         B.x = B.bx + B.ox + (calm ? 0 : Math.sin(t * 0.4) * 6);
         B.y = by;
         B.lift = -B.dep * B.w * 0.62 + (calm ? 0 : Math.sin(t * 1.2) * 2.5);
-        bb.classList.toggle('up', B.st === 1 && (B.tm > 0.75 || calm));
-        bb.style.cssText = `left:${B.x - B.w / 2}px;top:${B.y - B.h * 0.9}px;width:${B.w}px;height:${B.h * 1.5}px`;
+        const up = B.st === 1 && (B.tm > 0.75 || calm);
+        if (up !== B.up) bb.classList.toggle('up', (B.up = up));
+        if (r > 0.01)
+            put(bb, 'transform', `translate(${(B.x - B.w / 2).toFixed(1)}px,${(B.y - B.h * 0.9).toFixed(1)}px)`);
         if (!calm && B.st === 1 && B.tm > 1 && Math.random() < 0.02 * k)
             drop(B.x + (Math.random() - 0.5) * B.w * 0.7, B.d * D, 0.012, 0.1);
+        // true while something is on its way up or down, or the paper of a lantern moves
+        return (
+            (B.st > 0 && B.tm < 3) ||
+            (act && (open || igT < 4 || L.some((l) => l.big && (l.st === 2 || l.tm < 3 || l.pk > 0 || l.pp < 0.99))))
+        );
     }
     L.filter((l) => l.big).forEach((l) => {
         on(l.el, 'pointerenter', () => {
@@ -606,7 +632,7 @@ export function makeFloat(X) {
             gl.uniform1f(u.paper, o.pp ?? 1);
             gl.uniform1f(u.pk, o.pk || 0);
             gl.uniform1f(u.seed, o.seed || 0);
-            gl.uniform2f(u.ext, kind ? w * 0.7 : w * 2.3, kind ? w * 1.25 : h * 2.5 + Math.max(0, alt) * 1.9);
+            gl.uniform2f(u.ext, kind ? w * 0.7 : w * (X.lite ? 1.8 : 2.3), kind ? w * 1.25 : h * 2.5 + Math.max(0, alt) * 1.9);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         };
         if (act) for (const l of L) if (l.fa > 0.004) one(l, l.w * l.sc, l.h * l.sc, l.alt, l.fa, 0, l.tx);

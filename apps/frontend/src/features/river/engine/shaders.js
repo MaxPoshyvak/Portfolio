@@ -10,6 +10,9 @@ for(int i=0;i<8;i++){vec2 q=(v-d[i].xy)*vec2(1.,asp);h+=d[i].w*exp(-dot(q,q)/(d[
 o=vec4(clamp(h,-2.,2.),clamp(vel,-1.,1.),0,1);}`;
 export const SCENE_FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
+#ifndef LITE
+#define LITE 0
+#endif
 uniform vec2 R,C;uniform float w,t,tod,simOn,amb,tilt,simK,top2;uniform vec4 cam;uniform float foc;uniform vec2 M,sp;uniform sampler2D S,A,B,K;
 uniform vec4 ra,rb;uniform vec2 lod;uniform vec3 ia,ib,ga,gb; // rect cx,w,h,drop ; info kind,on,rise
 float hs(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -40,11 +43,11 @@ vec3 scene(vec2 p,float st,float ref){
  c+=dawn*(vec3(1.,.62,.34)*exp(-sd*5.)*.5+vec3(1.,.88,.7)*smoothstep(.052,.048,sd));
  vec2 g=(p-vec2(ra.x,w+ra.z*.35))/vec2(max(ra.y,1.),max(ra.z,1.));c+=ga*ia.z*exp(-dot(g,g)*1.5)*.62;
  g=(p-vec2(rb.x,w+rb.z*.35))/vec2(max(rb.y,1.),max(rb.z,1.));c+=gb*ib.z*exp(-dot(g,g)*1.5)*.62;
- vec2 sc=floor(p/38.);float sr=hs2(sc);if(sr>.86){vec2 so=(vec2(hs2(sc+3.),hs2(sc+7.))*.8+.1)*38.;float sl=length(p-sc*38.-so);c+=night*(1.-tod)*smoothstep(1.3,.2,sl)*h*(.45+.4*sin(t*1.3*amb+sr*99.));}
+ vec2 sc=floor(p/38.);float sr=LITE==1&&(ref>.5||tod>=1.)?0.:hs2(sc);if(sr>.86){vec2 so=(vec2(hs2(sc+3.),hs2(sc+7.))*.8+.1)*38.;float sl=length(p-sc*38.-so);c+=night*(1.-tod)*smoothstep(1.3,.2,sl)*h*(.45+.4*sin(t*1.3*amb+sr*99.));}
  float bh=min(R.y*.40,R.x*.36),k=0.,lit=0.;if(y<bh){vec4 kt=textureLod(K,vec2(.2333-(p.x-R.x*mix(.78,.42,M.y)+M.x*9.)/(bh*6.667),1.-y/bh),0.);k=kt.a;lit=kt.r;}
  vec3 bank=mix(top*.45,hor*vec3(.70,.74,.79),smoothstep(.42,.8,tod));float dy=smoothstep(.42,.8,tod);bank=mix(bank,hor*1.02,dy*.72*pow(1.-clamp(y/bh,0.,1.),1.6));bank*=1.-lit*dy*.16;c=mix(c,bank,k)+lit*k*night*vec3(1.,.68,.34)*.75;
  float cell=74.,ci=floor(p.x/cell);
- for(float j=-1.;j<=1.;j++){float n=ci+j,q=hs(n*1.7);if(q<.3)continue;vec2 L=vec2((n+.2+.6*hs(n+4.))*cell,w+4.+13.*hs(n+9.));vec2 dl=p-L;dl.y*=st;float r=length(dl);
+ if(LITE==0||(night>0.&&y*st<44.))for(float j=-1.;j<=1.;j++){float n=ci+j,q=hs(n*1.7);if(q<.3)continue;vec2 L=vec2((n+.2+.6*hs(n+4.))*cell,w+4.+13.*hs(n+9.));vec2 dl=p-L;dl.y*=st;float r=length(dl);
   vec3 lc=mix(vec3(1.,.66,.32),vec3(1.,.86,.66),hs(n+2.));c+=night*lc*(exp(-r*r*.28)*1.1+exp(-r*.17)*.26)*(.5+.6*q);}
  float fade=1.-ref*smoothstep(R.y*.13,R.y*.30,y);
  vec4 a=obj(p,A,ra,ia,lod.x+ref*.7);c=mix(c,a.rgb/max(a.a,.001),a.a*mix(1.,.62,ref)*fade);
@@ -53,7 +56,7 @@ vec3 scene(vec2 p,float st,float ref){
 // water straight below us: a few long, slow swells lit by the moon. wp is a point on the river, 1 unit = 1 px when looking down
 vec3 below(vec2 wp,vec3 nd,vec2 rip){
  float T=t*amb;vec2 g=vec2(0);float hh=0.;vec2 wq=wp+vec2(ns(wp*.0031+T*.04),ns(wp*.0031+17.-T*.03))*150.;
- for(int i=0;i<12;i++){float f=float(i),k=.0075*pow(1.36,f),a=1.25+sin(f*2.4)*.95;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,wq)*k+T*(.34+f*.085)+f*1.9+sin(dot(wq,vec2(-d.y,d.x))*k*.45+f)*1.3;float am=.030*pow(1.035,f);g+=d*cos(ph)*am;hh+=sin(ph)*pow(.62,f);}
+ for(int i=0;i<(LITE==1?7:12);i++){float f=float(i)*(LITE==1?12./7.:1.),k=.0075*pow(1.36,f),a=1.25+sin(f*2.4)*.95;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,wq)*k+T*(.34+f*.085)+f*1.9+sin(dot(wq,vec2(-d.y,d.x))*k*.45+f)*1.3;float am=(LITE==1?.039:.030)*pow(1.035,f);g+=d*cos(ph)*am;hh+=sin(ph)*pow(.62,f);}
  g+=rip;vec3 N=normalize(vec3(-g.x,1.,-g.y)),Rr=reflect(nd,N),L=normalize(vec3(.27,.93,.20));
  float fr=.13+.87*pow(1.-clamp(dot(-nd,N),0.,1.),5.);
  vec3 c=mix(vec3(.007,.046,.064),vec3(.016,.098,.124),smoothstep(-1.6,1.8,hh)*.75);
@@ -91,6 +94,8 @@ void main(){
  }
  c+=(hs2(p+fract(t))-.5)*.014;
  o=vec4(c,1);}`;
+/** The same picture with less work per pixel: no stars in the reflection, lights only where they reach, fewer swells. */
+export const liteShader = (source) => source.replace('#version 300 es\n', '#version 300 es\n#define LITE 1\n');
 export const QUAD_VS = `#version 300 es
 in vec2 a;out vec2 q0;uniform vec2 R,B,ext,C;void main(){int i=gl_VertexID;vec2 c=vec2(i==1||i==2||i==4?1.:-1.,i==2||i==4||i==5?1.:-1.);q0=c*ext+a*0.;gl_Position=vec4((B+q0+vec2(0,C.y))/vec2(R.x,C.x)*2.-1.,0,1);}`;
 export const FLOAT_FS = `#version 300 es
@@ -120,6 +125,7 @@ void main(){
  float pf=fract(vv*17.),half_=w*.5*(.86+.14*sin(3.1416*clamp(vv,0.,1.)))*(1.-.009*cos(6.2832*pf));
  float u=l.x/half_,s=sqrt(max(0.,1.-u*u)),e=w*.055,yy=l.y-e*(1.-s);
  float fl=glow*(.94+.10*(ns(vec2(t*2.6,seed*9.))-.5)*amb*2.);
+ if(abs(l.x)<w*.56+1.&&l.y>-h*.12-1.&&l.y<h*1.2+1.){ // outside this box there is only the glow
  // wooden float under the lantern
  float bw=w*.50;float bu=l.x/bw,bs=sqrt(max(0.,1.-bu*bu)),by=l.y-e*(1.-bs);float base=smoothstep(aa,-aa,abs(l.x)-bw)*smoothstep(-h*.05-aa,-h*.05+aa,by)*smoothstep(aa,-aa,by-h*.012);
  col=mix(vec3(.10,.055,.035),vec3(.62,.27,.10),fl*(.35+.65*bs)*smoothstep(-h*.06,h*.01,by));A=base;
@@ -140,7 +146,7 @@ void main(){
  vec3 off=vec3(.15,.20,.225)*(.55+.45*s)*(.88+.16*sin(6.2832*(yy/h*17.)));
  vec3 pc=mix(off,lit,fl);
  if(hasL>.5){vec2 tu=vec2(asin(clamp(u,-1.,1.))/1.5708*.80+.5,(yy/h-.45)/.275);if(tu.y>0.&&tu.y<1.){float ta=textureLod(L,vec2(tu.x,1.-tu.y),lod).a;pc=mix(pc,mix(vec3(.62,.70,.72),vec3(.20,.045,.01),smoothstep(.0,.35,fl)),ta*.94);}}
- col=mix(col,pc,body*paper);A=max(A,body*paper);
+ col=mix(col,pc,body*paper);A=max(A,body*paper);}
  vec2 g=vec2(q.x/(w*1.25),(y-h*.34)/(h*.95));add+=vec3(1.,.42,.12)*exp(-dot(g,g)*1.5)*.34*fl*mix(.45,1.,paper)*(.2+.8*dry);
  float K=1.;
  if(refl>.5){K=.66*(1.-smoothstep(h*.5,h*1.75,d-alt));col*=mix(.75,1.05,spark);
