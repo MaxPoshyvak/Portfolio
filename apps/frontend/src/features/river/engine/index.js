@@ -134,20 +134,23 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     }
     /** Decodes the picture before it goes to the graphics card, so the scroll does not wait for it. */
     function loadCover(s) {
-        if (!s.cover || s.asked) return;
+        if (!s?.cover || s.asked) return;
         s.asked = true;
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.src = lite ? s.cover.replace('w_1600', 'w_900') : s.cover;
-        im.decode().then(
-            () => {
-                if (signal.aborted) return;
-                T[s.obj] = tex(im);
-                s.tint = tintOf(im);
-                stir();
-            },
-            () => {},
-        );
+        im.decode()
+            // a bitmap goes to the graphics card at once, an element would be decoded again in the middle of a scroll
+            .then(() => (lite ? createImageBitmap(im, { premultiplyAlpha: 'none' }).catch(() => im) : im))
+            .then(
+                (picture) => {
+                    if (signal.aborted) return;
+                    T[s.obj] = tex(picture);
+                    s.tint = tintOf(im);
+                    stir();
+                },
+                () => {},
+            );
     }
     function simTargets() {
         // grid is finer in depth, so round ripples look flattened by perspective
@@ -633,6 +636,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         last = t0,
         busyTill = t0 + 4000,
         steps = 2,
+        nextCover = 0,
         acts = '',
         intro = 0,
         todS = 0,
@@ -647,6 +651,11 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         const rest = lite && now > busyTill;
         if (rest && now - last < 30) return;
         steps = rest ? 4 : 2;
+        // the next picture while nobody scrolls
+        if (lite && intro === 1 && y === lastY && now > nextCover) {
+            nextCover = now + 200;
+            loadCover(secs.find((s) => s.cover && !s.asked));
+        }
         const prev = last,
             dt = Math.min(0.05, (now - last) / 1000);
         last = now;

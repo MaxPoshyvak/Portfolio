@@ -43,7 +43,7 @@ export default function Envelope({ project, index }: { project: Project; index: 
             <div className="win">
                 <div className="letter" id={letterId}>
                     {project.coverImage ? (
-                        <img data-src={cover(project.coverImage, 720)} alt="" />
+                        <img data-src={cover(project.coverImage, 720)} decoding="async" alt="" />
                     ) : (
                         <div className="blank">{name[0]}</div>
                     )}
@@ -58,7 +58,7 @@ export default function Envelope({ project, index }: { project: Project; index: 
             </svg>
             <div className="stamp">
                 {project.coverImage ? (
-                    <img data-src={cover(project.coverImage, 320)} crossOrigin="anonymous" alt="" />
+                    <img data-src={cover(project.coverImage, 320)} crossOrigin="anonymous" decoding="async" alt="" />
                 ) : (
                     <div className="blank">{name[0]}</div>
                 )}
