@@ -666,7 +666,19 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         idle = 0,
         shore = '',
         dayOn = null;
-    const meter = location.search.includes('fps') ? makeMeter(root) : null;
+    // ?test, for the preview only
+    const off = {},
+        meter = location.search.includes('test')
+            ? makeMeter(
+                  root,
+                  off,
+                  () => [SK.a + H * 0.15, SK.a + H * 2.1],
+                  (q) => {
+                      quality = q;
+                      resized = true;
+                  },
+              )
+            : null;
     function frame(now) {
         raf = requestAnimationFrame(frame);
         const began = performance.now(),
@@ -777,7 +789,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             CAM.p = mix(CAM.p0, Math.PI / 2, tilt);
             wv = tilt > 0.5 ? 0 : wl;
         }
-        if (lite) paintShore(y);
+        if (lite && !off.colour) paintShore(y);
         moveHeader(y, dy);
         // objects in the scene
         const vis = secs.filter((s) => s.obj && s.r > 0.002).slice(0, 2);
@@ -840,17 +852,23 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 drop(Math.random() * W, 4 + Math.random() * 30, 0.02, clamp(scrollV / 9000, -0.16, 0.16));
         }
         PO.step(AL, c, t, dt, now, calm, wv, tilt, CAM, y);
+        if (off.sparks) bits.length = 0;
         stepSpray(dt);
         OR.step(now);
         if (FL.step(c, SK, AB, t, dt, mouse, calm, tilt)) stir(now);
+        const drawing = performance.now();
         if (gl) {
             render(t, vis);
-            FL.render(t, todS, G.f.length ? { t: G.f[G.i].t, nx: G.nx, ny: G.ny } : null, T.none.t, calm);
+            if (!off.lanterns)
+                FL.render(t, todS, G.f.length ? { t: G.f[G.i].t, nx: G.nx, ny: G.ny } : null, T.none.t, calm);
             if (dots) dots.draw(W, H, [H + below, below], dpr);
         }
         stepWave(now);
-        if (meter) meter(now, performance.now() - began, `${cv.width}x${cv.height} s${bits.length} ${cur.id}`);
-        if (gl && !rest) tune(now - prev, cur === SK ? 1 : 0);
+        if (meter) {
+            const done = performance.now();
+            meter(now, drawing - began, done - drawing);
+        }
+        if (gl && !rest && !meter) tune(now - prev, cur === SK ? 1 : 0);
     }
     /** Keeps every frame drawn for a while: something moves. */
     function stir(now = performance.now()) {
@@ -890,9 +908,9 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 return;
             }
         }
-        if (mean <= pace.limit || quality < 0.4) return;
+        if (mean <= pace.limit || quality < (lite ? 0.7 : 0.4)) return;
         pace.was = mean;
-        quality *= mean > 60 ? 0.55 : 0.8;
+        quality *= mean > 60 && !lite ? 0.55 : 0.8;
         resized = true;
     }
     const scene = $('.scene'),
@@ -950,7 +968,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             }
             drops.length = 0;
         }
-        if (G.float && G.f.length) {
+        if (G.float && G.f.length && !off.sim) {
             const u = G.sim.u;
             gl.useProgram(G.sim.p);
             gl.viewport(0, 0, G.nx, G.ny);
@@ -1014,7 +1032,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             const c = (o && o.pane && o.tint) || [0, 0, 0];
             gl.uniform3f(u[g], ...c);
         });
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!off.water) gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
     /* ---------- start ---------- */
