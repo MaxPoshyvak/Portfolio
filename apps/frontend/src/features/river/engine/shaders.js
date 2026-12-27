@@ -1,4 +1,4 @@
-/* GLSL. Comments must stay at the end of a line. */
+/* GLSL. Comments must stay at the end of a line. C: height of the canvas and how much of it is below the viewport. */
 export const SCREEN_VS = `#version 300 es
 in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}`;
 export const RIPPLE_FS = `#version 300 es
@@ -10,7 +10,10 @@ for(int i=0;i<8;i++){vec2 q=(v-d[i].xy)*vec2(1.,asp);h+=d[i].w*exp(-dot(q,q)/(d[
 o=vec4(clamp(h,-2.,2.),clamp(vel,-1.,1.),0,1);}`;
 export const SCENE_FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform vec2 R;uniform float w,t,tod,simOn,amb,tilt,simK,top2;uniform vec4 cam;uniform float foc;uniform vec2 M,sp;uniform sampler2D S,A,B,K;
+#ifndef LITE
+#define LITE 0
+#endif
+uniform vec2 R,C;uniform float w,t,tod,simOn,amb,tilt,simK,top2;uniform vec4 cam;uniform float foc;uniform vec2 M,sp;uniform sampler2D S,A,B,K;
 uniform vec4 ra,rb;uniform vec2 lod;uniform vec3 ia,ib,ga,gb; // rect cx,w,h,drop ; info kind,on,rise
 float hs(float n){return fract(sin(n*127.1)*43758.5453);}
 float hs2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -40,11 +43,11 @@ vec3 scene(vec2 p,float st,float ref){
  c+=dawn*(vec3(1.,.62,.34)*exp(-sd*5.)*.5+vec3(1.,.88,.7)*smoothstep(.052,.048,sd));
  vec2 g=(p-vec2(ra.x,w+ra.z*.35))/vec2(max(ra.y,1.),max(ra.z,1.));c+=ga*ia.z*exp(-dot(g,g)*1.5)*.62;
  g=(p-vec2(rb.x,w+rb.z*.35))/vec2(max(rb.y,1.),max(rb.z,1.));c+=gb*ib.z*exp(-dot(g,g)*1.5)*.62;
- vec2 sc=floor(p/38.);float sr=hs2(sc);if(sr>.86){vec2 so=(vec2(hs2(sc+3.),hs2(sc+7.))*.8+.1)*38.;float sl=length(p-sc*38.-so);c+=night*(1.-tod)*smoothstep(1.3,.2,sl)*h*(.45+.4*sin(t*1.3*amb+sr*99.));}
+ vec2 sc=floor(p/38.);float sr=LITE==1&&(ref>.5||tod>=1.)?0.:hs2(sc);if(sr>.86){vec2 so=(vec2(hs2(sc+3.),hs2(sc+7.))*.8+.1)*38.;float sl=length(p-sc*38.-so);c+=night*(1.-tod)*smoothstep(1.3,.2,sl)*h*(.45+.4*sin(t*1.3*amb+sr*99.));}
  float bh=min(R.y*.40,R.x*.36),k=0.,lit=0.;if(y<bh){vec4 kt=textureLod(K,vec2(.2333-(p.x-R.x*mix(.78,.42,M.y)+M.x*9.)/(bh*6.667),1.-y/bh),0.);k=kt.a;lit=kt.r;}
  vec3 bank=mix(top*.45,hor*vec3(.70,.74,.79),smoothstep(.42,.8,tod));float dy=smoothstep(.42,.8,tod);bank=mix(bank,hor*1.02,dy*.72*pow(1.-clamp(y/bh,0.,1.),1.6));bank*=1.-lit*dy*.16;c=mix(c,bank,k)+lit*k*night*vec3(1.,.68,.34)*.75;
  float cell=74.,ci=floor(p.x/cell);
- for(float j=-1.;j<=1.;j++){float n=ci+j,q=hs(n*1.7);if(q<.3)continue;vec2 L=vec2((n+.2+.6*hs(n+4.))*cell,w+4.+13.*hs(n+9.));vec2 dl=p-L;dl.y*=st;float r=length(dl);
+ if(LITE==0||(night>0.&&y*st<44.))for(float j=-1.;j<=1.;j++){float n=ci+j,q=hs(n*1.7);if(q<.3)continue;vec2 L=vec2((n+.2+.6*hs(n+4.))*cell,w+4.+13.*hs(n+9.));vec2 dl=p-L;dl.y*=st;float r=length(dl);
   vec3 lc=mix(vec3(1.,.66,.32),vec3(1.,.86,.66),hs(n+2.));c+=night*lc*(exp(-r*r*.28)*1.1+exp(-r*.17)*.26)*(.5+.6*q);}
  float fade=1.-ref*smoothstep(R.y*.13,R.y*.30,y);
  vec4 a=obj(p,A,ra,ia,lod.x+ref*.7);c=mix(c,a.rgb/max(a.a,.001),a.a*mix(1.,.62,ref)*fade);
@@ -53,7 +56,7 @@ vec3 scene(vec2 p,float st,float ref){
 // water straight below us: a few long, slow swells lit by the moon. wp is a point on the river, 1 unit = 1 px when looking down
 vec3 below(vec2 wp,vec3 nd,vec2 rip){
  float T=t*amb;vec2 g=vec2(0);float hh=0.;vec2 wq=wp+vec2(ns(wp*.0031+T*.04),ns(wp*.0031+17.-T*.03))*150.;
- for(int i=0;i<12;i++){float f=float(i),k=.0075*pow(1.36,f),a=1.25+sin(f*2.4)*.95;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,wq)*k+T*(.34+f*.085)+f*1.9+sin(dot(wq,vec2(-d.y,d.x))*k*.45+f)*1.3;float am=.030*pow(1.035,f);g+=d*cos(ph)*am;hh+=sin(ph)*pow(.62,f);}
+ for(int i=0;i<(LITE==1?7:12);i++){float f=float(i)*(LITE==1?12./7.:1.),k=.0075*pow(1.36,f),a=1.25+sin(f*2.4)*.95;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,wq)*k+T*(.34+f*.085)+f*1.9+sin(dot(wq,vec2(-d.y,d.x))*k*.45+f)*1.3;float am=(LITE==1?.039:.030)*pow(1.035,f);g+=d*cos(ph)*am;hh+=sin(ph)*pow(.62,f);}
  g+=rip;vec3 N=normalize(vec3(-g.x,1.,-g.y)),Rr=reflect(nd,N),L=normalize(vec3(.27,.93,.20));
  float fr=.13+.87*pow(1.-clamp(dot(-nd,N),0.,1.),5.);
  vec3 c=mix(vec3(.007,.046,.064),vec3(.016,.098,.124),smoothstep(-1.6,1.8,hh)*.75);
@@ -62,20 +65,20 @@ vec3 below(vec2 wp,vec3 nd,vec2 rip){
  float m=max(dot(Rr,L),0.);c+=vec3(.70,.88,.95)*(smoothstep(.9958,.9996,m)*.40+pow(m,120.)*.13+pow(m,14.)*.045);
  return max(c,0.);}
 void main(){
- vec2 p=v*R;vec3 c;float bw=0.;vec2 wp=vec2(0);vec3 nd=vec3(0);
+ vec2 p=vec2(v.x*R.x,v.y*C.x-C.y),s0=p/R;vec3 c;float bw=0.;vec2 wp=vec2(0);vec3 nd=vec3(0);
  if(tilt>.0005){ // pitch the camera: every pixel becomes a ray, the far bank and the river stay where they are
   vec2 q=(p-R*.5)/foc;vec3 dr=vec3(q.x,q.y*cam.y-cam.x,cam.y+q.y*cam.x);
   vec2 pb=R*.5+foc*vec2(dr.x,dr.y*cam.w+dr.z*cam.z)/max(dr.z*cam.w-dr.y*cam.z,.05);
   if(dr.y<0.){nd=normalize(dr);bw=smoothstep(.34,.64,-nd.y);wp=dr.xz*(foc/-dr.y);p=vec2(pb.x,min(pb.y,w-.01));}else p=vec2(pb.x,max(pb.y,w));}
  if(p.y>=w)c=scene(p,1.,0.);
- else if(bw>.999){vec2 su=vec2(v.x,1.-v.y);vec2 gr=vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su-vec2(0,sp.y))-simH(su+vec2(0,sp.y)));c=below(wp,nd,gr*simK*1.1);}
+ else if(bw>.999){vec2 su=vec2(s0.x,1.-s0.y);vec2 gr=vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su-vec2(0,sp.y))-simH(su+vec2(0,sp.y)));c=below(wp,nd,gr*simK*1.1);}
  else{
   float d=w-p.y,D=w,z=d/D;
   float pz=230./(d+14.);vec2 q=vec2((p.x-R.x*.5)*pz*.02,pz*3.2);
   float T=t*amb;
   float n1=ns(q*vec2(1.6,2.6)+vec2(T*.22,T*.55)),n2=ns(q*vec2(3.7,6.)-vec2(T*.35,-T*.8)),n3=ns(vec2(p.x*.010,d*.045)+vec2(T*.12,-T*.35));
   vec2 wv=vec2(n1-.5+(n2-.5)*.6,n3-.5+(n2-.5)*.5);
-  vec2 su=top2>.5?vec2(v.x,1.-v.y):vec2(p.x/R.x,z);
+  vec2 su=top2>.5?vec2(s0.x,1.-s0.y):vec2(p.x/R.x,z);
   vec2 gr=simOn>.5?vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su+vec2(0,sp.y))-simH(su-vec2(0,sp.y)))*simK:vec2(0);
   vec2 of=wv*vec2(3.+d*.085,4.+d*.16)+gr*vec2(120.,150.)*(.25+z);
   vec2 m=vec2(p.x+of.x,w+max(d*.96+of.y,0.));
@@ -91,8 +94,10 @@ void main(){
  }
  c+=(hs2(p+fract(t))-.5)*.014;
  o=vec4(c,1);}`;
+/** The same picture with less work per pixel: no stars in the reflection, lights only where they reach, fewer swells. */
+export const liteShader = (source) => source.replace('#version 300 es\n', '#version 300 es\n#define LITE 1\n');
 export const QUAD_VS = `#version 300 es
-in vec2 a;out vec2 q0;uniform vec2 R,B,ext;void main(){int i=gl_VertexID;vec2 c=vec2(i==1||i==2||i==4?1.:-1.,i==2||i==4||i==5?1.:-1.);q0=c*ext+a*0.;gl_Position=vec4((B+q0)/R*2.-1.,0,1);}`;
+in vec2 a;out vec2 q0;uniform vec2 R,B,ext,C;void main(){int i=gl_VertexID;vec2 c=vec2(i==1||i==2||i==4?1.:-1.,i==2||i==4||i==5?1.:-1.);q0=c*ext+a*0.;gl_Position=vec4((B+q0+vec2(0,C.y))/vec2(R.x,C.x)*2.-1.,0,1);}`;
 export const FLOAT_FS = `#version 300 es
 precision highp float;in vec2 q0;out vec4 o;
 uniform vec2 R,B,ext,sz,sp;uniform float D,t,alt,ang,glow,paper,fade,kind,seed,simOn,amb,night;uniform sampler2D S,L;uniform float hasL,lod,pk;
@@ -120,6 +125,7 @@ void main(){
  float pf=fract(vv*17.),half_=w*.5*(.86+.14*sin(3.1416*clamp(vv,0.,1.)))*(1.-.009*cos(6.2832*pf));
  float u=l.x/half_,s=sqrt(max(0.,1.-u*u)),e=w*.055,yy=l.y-e*(1.-s);
  float fl=glow*(.94+.10*(ns(vec2(t*2.6,seed*9.))-.5)*amb*2.);
+ if(abs(l.x)<w*.56+1.&&l.y>-h*.12-1.&&l.y<h*1.2+1.){ // outside this box there is only the glow
  // wooden float under the lantern
  float bw=w*.50;float bu=l.x/bw,bs=sqrt(max(0.,1.-bu*bu)),by=l.y-e*(1.-bs);float base=smoothstep(aa,-aa,abs(l.x)-bw)*smoothstep(-h*.05-aa,-h*.05+aa,by)*smoothstep(aa,-aa,by-h*.012);
  col=mix(vec3(.10,.055,.035),vec3(.62,.27,.10),fl*(.35+.65*bs)*smoothstep(-h*.06,h*.01,by));A=base;
@@ -140,7 +146,7 @@ void main(){
  vec3 off=vec3(.15,.20,.225)*(.55+.45*s)*(.88+.16*sin(6.2832*(yy/h*17.)));
  vec3 pc=mix(off,lit,fl);
  if(hasL>.5){vec2 tu=vec2(asin(clamp(u,-1.,1.))/1.5708*.80+.5,(yy/h-.45)/.275);if(tu.y>0.&&tu.y<1.){float ta=textureLod(L,vec2(tu.x,1.-tu.y),lod).a;pc=mix(pc,mix(vec3(.62,.70,.72),vec3(.20,.045,.01),smoothstep(.0,.35,fl)),ta*.94);}}
- col=mix(col,pc,body*paper);A=max(A,body*paper);
+ col=mix(col,pc,body*paper);A=max(A,body*paper);}
  vec2 g=vec2(q.x/(w*1.25),(y-h*.34)/(h*.95));add+=vec3(1.,.42,.12)*exp(-dot(g,g)*1.5)*.34*fl*mix(.45,1.,paper)*(.2+.8*dry);
  float K=1.;
  if(refl>.5){K=.66*(1.-smoothstep(h*.5,h*1.75,d-alt));col*=mix(.75,1.05,spark);
@@ -150,3 +156,11 @@ void main(){
  vec2 pl=vec2(q0.x/(w*1.35),q0.y/(h*.36));add+=vec3(1.,.50,.18)*exp(-dot(pl,pl)*1.6)*.20*fl*exp(-max(alt,0.)/h)*(.4+.6*dry);
  add*=W*mix(.25,1.,night);
  o=vec4(col*A*K+add*(1.-A*K*.7),A*K)*fade;}`;
+/** Sparks and drops of water: one point each, a short stroke with round ends inside it. */
+export const SPRAY_VS = `#version 300 es
+in vec2 a,s;in vec4 c;in float r;out vec4 k;out vec2 e;out vec2 z;uniform vec2 R,C;uniform float D;
+void main(){k=c;e=s;z=vec2(r,length(s)+r*2.+2.);gl_PointSize=z.y*D;vec2 m=a+s*.5;gl_Position=vec4(vec2(m.x,R.y-m.y+C.y)/vec2(R.x,C.x)*2.-1.,0,1);}`;
+export const SPRAY_FS = `#version 300 es
+precision highp float;in vec4 k;in vec2 e;in vec2 z;out vec4 o;
+void main(){vec2 p=(gl_PointCoord-.5)*z.y+e*.5;float n=dot(e,e);p-=e*(n>0.?clamp(dot(p,e)/n,0.,1.):0.);
+o=vec4(k.rgb,1)*k.a*smoothstep(z.x+.5,z.x-.5,length(p));}`;

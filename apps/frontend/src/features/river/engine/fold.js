@@ -84,6 +84,7 @@ export function makeFold({ clamp, mix, cv }) {
         const d = Math.min(devicePixelRatio || 1, 2);
         cv.width = innerWidth * d;
         cv.height = innerHeight * d;
+        cv.style.height = innerHeight + 'px';
         cv.style.visibility = 'visible';
         job = { r, to, done, t: performance.now(), d };
     }

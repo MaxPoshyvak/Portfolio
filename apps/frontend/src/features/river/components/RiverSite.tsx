@@ -217,7 +217,7 @@ function River({ start, projects: serverProjects, skills: serverSkills, profile,
                     data-id="about"
                     data-t=".84"
                     data-obj="me"
-                    data-cover="/river/me.jpg"
+                    data-cover="/river/me.webp"
                     style={{ height: '150vh' }}>
                     <div className="stage about">
                         <div className="sky rise">

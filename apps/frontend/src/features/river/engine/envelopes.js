@@ -1,9 +1,24 @@
+import { forget, put } from './dom';
 import { tintOf } from './gl';
 
-/** All projects: envelopes scattered on the water, seen from above. */
+/** How long the page holds the envelopes while the camera turns, in screens. The same number is in river.css. */
+const RUN = 0.66;
+
+/**
+ * All projects: envelopes scattered on the water, seen from above. On a wide screen they lie on the plane of the
+ * river and this file moves each of them. On a phone they are a part of the page. The page holds them in place while
+ * the camera looks down (position: sticky), then the browser scrolls them. Nothing here follows the scroll.
+ */
 export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     const field = $('.field'),
+        stage = $('.all'),
         pokes = [];
+    let flat = false, // a phone: envelopes lie in the page
+        openY = 0,
+        fieldTop = 0,
+        fieldLeft = 0,
+        sunk = false,
+        sunkAt = -1e4;
     let env = [];
     const heads = $$('.all h2');
     let W = 1,
@@ -50,6 +65,8 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
             who: $('.who', el),
         };
         env.push(e);
+        el.style.setProperty('--rot', (e.jr * 0.24).toFixed(2) + 'deg');
+        el.style.setProperty('--i', i % 6);
         on(el, 'pointerenter', (v) => {
             if (v.pointerType !== 'mouse') return;
             clearTimeout(tOut);
@@ -87,8 +104,46 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
             set(null);
         }
     });
+    const loadImages = (el) =>
+        $$('img[data-src]', el).forEach((m) => {
+            if (!m.getAttribute('src')) m.src = m.dataset.src;
+        });
+    // the stamp when the envelope comes near, the picture in the letter when it is opened
+    const near = new IntersectionObserver(
+        (seen) => {
+            if (!flat) return;
+            for (const s of seen)
+                if (s.isIntersecting) {
+                    loadImages($('.stamp', s.target));
+                    near.unobserve(s.target);
+                }
+        },
+        { rootMargin: '100% 0px' },
+    );
+    /** Where the opened envelope goes, so that the whole letter is on the screen. */
+    function aim(e) {
+        const f = field.getBoundingClientRect(),
+            x = f.x + e.el.offsetLeft + S / 2,
+            y = f.y + e.el.offsetTop + EH / 2,
+            os = Math.max(1.1, Math.min(350, W - 36) / S),
+            lo = 20 + (S * 0.93 + EH / 2) * os,
+            ty = clamp(y, lo, Math.max(lo, innerHeight - (EH / 2) * os - 20));
+        e.x = x;
+        e.y = y;
+        openY = scrollY;
+        for (const [n, v] of [
+            ['--tx', (W / 2 - x).toFixed(1) + 'px'],
+            ['--ty', (ty - y).toFixed(1) + 'px'],
+            ['--os', os.toFixed(3)],
+        ])
+            e.el.style.setProperty(n, v);
+    }
     function set(e) {
         if (open === e) return;
+        if (e && flat) {
+            loadImages(e.el);
+            aim(e);
+        }
         if (open) {
             open.el.classList.remove('open');
             open.who.setAttribute('aria-expanded', false);
@@ -117,22 +172,43 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     function layout(w, h) {
         W = w;
         H = h;
-        const m = W < 760,
-            n = env.length,
-            cols = m ? (n > 10 ? 3 : 2) : W < 1050 ? 3 : n > 8 ? 5 : 4,
+        if (flat !== W < 760) {
+            flat = W < 760;
+            set(null);
+            stage.classList.remove('sunk');
+            for (const el of [field, ...heads]) {
+                el.style.cssText = '';
+                forget(el);
+            }
+            for (const e of env) {
+                for (const p of ['transform', 'z-index', 'opacity', 'filter', 'mask-image', 'pointer-events'])
+                    e.el.style.removeProperty(p);
+                e.el.style.removeProperty('-webkit-mask-image');
+                e.el.style.removeProperty('--z');
+                e.el.style.removeProperty('--o');
+                if (flat) near.observe(e.el);
+                else near.unobserve(e.el);
+            }
+        }
+        if (flat) {
+            S = Math.floor(Math.min((W - 36 - 14) / 2, 260));
+            EH = S * 0.66;
+            field.style.setProperty('--w', S + 'px');
+            fieldTop = field.offsetTop;
+            fieldLeft = field.offsetLeft;
+            // close to the camera plane the perspective breaks, and these are off the screen anyway
+            for (const e of env) e.el.classList.toggle('far', fieldTop + e.el.offsetTop > H * 1.25);
+            return null;
+        }
+        const n = env.length,
+            cols = W < 1050 ? 3 : n > 8 ? 5 : 4,
             pad = Math.max(W * 0.04, 18);
-        S = m
-            ? cols > 2
-                ? W * 0.285
-                : Math.min(W * 0.42, 190)
-            : cols > 4
-              ? clamp(W * 0.162, 150, 250)
-              : clamp(W * 0.2, 180, 310);
+        S = cols > 4 ? clamp(W * 0.162, 150, 250) : clamp(W * 0.2, 180, 310);
         EH = S * 0.66;
-        top = m ? 136 : Math.max(150, H * 0.235);
+        top = Math.max(150, H * 0.235);
         const rows = Math.ceil(env.length / cols),
-            avail = H - top - (m ? 16 : H * 0.03),
-            rh = Math.max(EH * (m ? 1.36 : 1.3), avail / rows),
+            avail = H - top - H * 0.03,
+            rh = Math.max(EH * 1.3, avail / rows),
             cw = (W - pad * 2) / cols;
         over = Math.max(0, rh * rows - avail);
         field.style.setProperty('--w', S + 'px');
@@ -151,16 +227,56 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
         });
         return 2.45 * H + over;
     }
-    function step(sec, c, t, dt, now, calm, wv, tilt, cam) {
+    /**
+     * On a phone the envelopes sink first and only then the view goes up. On the way back the view goes down first and
+     * then they come up. True while the camera has to wait.
+     */
+    function hold(sec, c, now, tilt, still) {
+        if (!flat) return false;
+        const past = c > sec.a + sec.z - H * 0.36;
+        if (past && !sunk) {
+            sunk = true;
+            sunkAt = tilt > 0.5 && !still ? now : -1e4;
+        } else if (!past && sunk && (tilt > 0.85 || still || c < sec.a + H)) sunk = false;
+        if (still) sunkAt = -1e4;
+        return sunk && now - sunkAt < 720;
+    }
+    function step(sec, c, t, dt, now, calm, wv, tilt, cam, y) {
+        if (flat) {
+            const end = sunk,
+                th = 90 - cam.p * 57.29578,
+                turning = !end && th > 0.15 && c < sec.a + H * 2;
+            put(field, 'visibility', tilt > 0.03 ? 'visible' : 'hidden');
+            put(field, 'opacity', smooth(0.03, 0.16, tilt).toFixed(3));
+            for (const e of heads) put(e, 'opacity', end ? '0' : smooth(0.35, 0.85, tilt).toFixed(3));
+            // the same camera as the water: envelopes lie on the river and the view goes down to them
+            if (turning)
+                put(
+                    field,
+                    'transform-origin',
+                    `${W / 2 - fieldLeft}px ${Math.round(H / 2 - fieldTop + Math.max(0, y - sec.a - H * RUN))}px`,
+                );
+            put(
+                field,
+                'transform',
+                turning
+                    ? `perspective(${cam.f}px) translateZ(${cam.f}px) rotateX(${th.toFixed(2)}deg) translateZ(${-cam.f}px)`
+                    : 'translateZ(0)',
+            );
+            if (turning !== field.classList.contains('turning')) field.classList.toggle('turning', turning);
+            if (end !== stage.classList.contains('sunk')) stage.classList.toggle('sunk', end);
+            const live = !end && tilt > 0.6;
+            if (live !== stage.classList.contains('reach')) stage.classList.toggle('reach', live);
+            if (open && (!live || Math.abs(y - openY) > H * 0.6)) set(null);
+            return;
+        }
         const k = dt * 60,
             X = clamp((c - (sec.a + sec.z - H * 1.12)) / (H * 0.46)),
             pan = clamp((c - sec.a - H * 0.85) / Math.max(1, over * 0.9)) * over;
         sink = wv;
         if (!loaded && c > sec.a - H * 2.5) {
             loaded = true;
-            $$('img[data-src]', field).forEach((m) => {
-                m.src = m.dataset.src;
-            });
+            loadImages(field);
         }
         const show = tilt > 0.12 && sec.r > 0.002;
         field.style.visibility = show ? '' : 'hidden';
@@ -266,10 +382,15 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     }
     return {
         layout,
+        hold,
         step,
         poke,
         close() {
             set(null);
+        },
+        destroy() {
+            near.disconnect();
+            stage.classList.remove('sunk', 'reach');
         },
     };
 }

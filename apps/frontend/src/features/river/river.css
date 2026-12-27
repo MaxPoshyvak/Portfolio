@@ -18,10 +18,10 @@
     }
 }
 html:has(.river) {
-    background: #050d12;
+    background: #030a0e;
 }
 body:has(.river) {
-    background: #050d12;
+    background: #030a0e;
 }
 .river {
     & {
@@ -29,7 +29,9 @@ body:has(.river) {
         --ink: #f3f8f8;
         --soft: #c3d6da;
         --wl: 62vh;
-        --bg: #050d12;
+        --bg: #030a0e;
+        --safe-t: env(safe-area-inset-top, 0px);
+        --safe-b: env(safe-area-inset-bottom, 0px);
     }
     * {
         box-sizing: border-box;
@@ -52,8 +54,15 @@ body:has(.river) {
         --ink: #08222c;
         --soft: #1d4350;
     }
-    canvas.water {
+    .scene {
         position: fixed;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+    canvas.water {
+        visibility: visible;
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -105,7 +114,7 @@ body:has(.river) {
         position: fixed;
         z-index: 9;
         inset: 0 0 auto;
-        padding: 14px max(4vw, 18px);
+        padding: calc(14px + var(--safe-t)) max(4vw, 18px) 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -184,7 +193,7 @@ body:has(.river) {
         align-items: flex-end;
         gap: 22px 40px;
         top: auto;
-        bottom: clamp(28px, 6vh, 64px);
+        bottom: calc(clamp(28px, 6vh, 64px) + var(--safe-b));
     }
     .hero p {
         font-size: clamp(20px, 2.1vw, 30px);
@@ -514,6 +523,8 @@ body:has(.river) {
     .lan,
     .bottle {
         position: absolute;
+        left: 0;
+        top: 0;
         background: none;
         border: 0;
         padding: 0;
@@ -658,7 +669,7 @@ body:has(.river) {
         position: fixed;
         z-index: 7;
         left: max(4vw, 18px);
-        bottom: clamp(18px, 5vh, 48px);
+        bottom: calc(clamp(18px, 5vh, 48px) + var(--safe-b));
         width: min(480px, calc(100vw - 36px));
         color: #10252c;
         --nh: min(520px, calc(100vh - 110px));
@@ -806,8 +817,15 @@ body:has(.river) {
         padding: 0 20px;
         border-radius: 4px;
     }
-    & > .wave {
-        position: fixed;
+    .wave-box {
+        z-index: 20;
+    }
+    .spray-box,
+    .origami-box {
+        z-index: 6;
+    }
+    .wave {
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -927,9 +945,9 @@ body:has(.river) {
     .sheet.gone {
         pointer-events: none;
     }
-    & > .origami,
-    & > .spray {
-        position: fixed;
+    .origami,
+    .spray {
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -998,6 +1016,31 @@ body:has(.river) {
             --wl: 47vh;
             font-size: 16px;
         }
+        header {
+            transition:
+                transform 0.3s cubic-bezier(0.3, 0, 0.2, 1),
+                opacity 0.2s;
+        }
+        header.away {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        header.away > * {
+            pointer-events: none !important;
+        }
+        /* Over the envelopes the menu needs a ground of its own. */
+        header > a,
+        nav {
+            border-radius: 2px;
+            transition:
+                background 0.25s,
+                box-shadow 0.25s;
+        }
+        &.over header > a,
+        &.over nav {
+            background: rgb(5 26 34/0.92);
+            box-shadow: 0 0 0 9px rgb(5 26 34/0.92);
+        }
         header span {
             display: none;
         }
@@ -1032,7 +1075,7 @@ body:has(.river) {
         .sheet {
             right: 18px;
             top: auto;
-            bottom: 18px;
+            bottom: calc(18px + var(--safe-b));
             transform: rotate(0.6deg);
             padding: 18px 20px 20px;
             gap: 9px;
@@ -1042,8 +1085,108 @@ body:has(.river) {
             top: auto;
             bottom: 14vh;
         }
+
+        /* Envelopes are a part of the page. It holds them while the camera looks down (the ::after gives the way for
+           that, 0.66 is RUN in envelopes.js), then they scroll like any text. */
+        section[data-id='all'] {
+            height: auto !important;
+            margin-top: calc(var(--vh, 100vh) * -0.45);
+            margin-bottom: calc(var(--vh, 100vh) * -0.2);
+        }
+        section[data-id='all']::after {
+            content: '';
+            display: block;
+            height: calc(var(--vh, 100vh) * 0.66);
+        }
+        .stage.all {
+            position: sticky;
+            inset: 0 auto auto;
+            visibility: hidden;
+            min-height: var(--vh, 100vh);
+            padding: calc(84px + var(--safe-t)) 18px calc(var(--vh, 100vh) * 0.16);
+        }
+        .stage.all > * {
+            visibility: visible;
+        }
         .all h2 {
-            top: 82px;
+            position: relative;
+            inset: auto;
+            transform: none;
+            margin-bottom: 20px;
+            transition: opacity 0.2s;
+        }
+        .all .lost {
+            position: static;
+        }
+        .field {
+            position: relative;
+            inset: auto;
+            display: grid;
+            grid-template-columns: repeat(2, var(--w));
+            justify-content: space-between;
+            row-gap: calc(var(--w) * 0.17);
+            padding-bottom: calc(var(--w) * 0.08);
+        }
+        .env {
+            position: relative;
+            left: 0;
+            top: 0;
+            transform: rotate(var(--rot));
+            transition:
+                transform 0.32s cubic-bezier(0.3, 0, 0.2, 1),
+                opacity 0.3s,
+                z-index 0s 0.32s;
+        }
+        .turning .far {
+            visibility: hidden;
+        }
+        .env:nth-child(even) {
+            top: calc(var(--w) * 0.08);
+        }
+        .env:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            justify-self: center;
+        }
+        .env.open {
+            z-index: 60;
+            transform: translate(var(--tx), var(--ty)) scale(var(--os));
+            transition:
+                transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+                z-index 0s;
+        }
+        .stage .env {
+            pointer-events: none;
+        }
+        .reach .env {
+            pointer-events: auto;
+        }
+        /* The water closes over them: they turn, go deeper and darker, one after another. */
+        .sunk .env {
+            --z: 1;
+            transform: rotate(calc(var(--rot) * 5)) scale(0.7);
+            opacity: 0;
+            transition:
+                transform 0.6s cubic-bezier(0.4, 0, 0.8, 0.6) calc(var(--i) * 40ms),
+                opacity 0.32s ease-in calc(0.24s + var(--i) * 40ms);
+        }
+        .shade {
+            box-shadow: 0 calc(var(--w) * 0.02) calc(var(--w) * 0.05) rgb(1 10 16/0.6);
+        }
+        .flap {
+            filter: none;
+        }
+        .out {
+            stroke: rgb(20 20 10/0.28);
+            stroke-width: 1.6;
+        }
+        .env:not(.open) .flap {
+            transform: none;
+        }
+        .env:not(.open) .dusk {
+            opacity: 1;
+        }
+        .env.open .dusk {
+            opacity: 0;
         }
         .skills .sky {
             top: 84px;
@@ -1070,6 +1213,70 @@ body:has(.river) {
             height: 36px;
             margin-top: -27px;
         }
+    }
+
+    /* Safari covers the area under its bars with one flat colour when a fixed element with a visible box touches the
+       edge of the screen, and keeps that colour for good. On phones the boxes are hidden and only what is in them is
+       seen. It must have layers of its own (position), or the box counts as visible. */
+    &.touch {
+        background: none;
+        /* a colour that changes slowly repaints every text and icon on every frame */
+        transition: none;
+    }
+    .shore {
+        display: none;
+    }
+    /* Safari holds the page by an element it picks. It picked these moving layers and threw the page to the top. */
+    &,
+    .shore,
+    .shore i {
+        overflow-anchor: none;
+    }
+    &.touch .shore {
+        display: block;
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+    }
+    .shore i {
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(var(--vh, 100vh) * 2);
+        will-change: transform;
+    }
+    &.touch .skills .sky {
+        will-change: opacity;
+    }
+    &.touch .scene:not(.front)::before,
+    &.touch .scene:not(.front)::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 72px;
+        visibility: visible;
+    }
+    &.touch .scene:not(.front)::before {
+        top: 0;
+        background: linear-gradient(var(--sky), transparent);
+    }
+    &.touch .scene:not(.front)::after {
+        bottom: 0;
+        background: linear-gradient(transparent, var(--deep));
+    }
+    &.touch .stage,
+    &.touch header {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    &.touch .stage.on > *,
+    &.touch header > * {
+        visibility: visible;
+    }
+    &.touch header > * {
+        position: relative;
+        pointer-events: auto;
     }
     @media (hover: none) {
         .tip {
