@@ -257,11 +257,13 @@ function River({ start, projects: serverProjects, skills: serverSkills, profile,
                 </section>
             </main>
 
-            <button type="button" className="boat" aria-label={t('boat')}>
-                <PaperBoat />
-            </button>
-            <div className="mailboat" aria-hidden="true">
-                <PaperBoat />
+            <div className="afloat">
+                <button type="button" className="boat" aria-label={t('boat')}>
+                    <PaperBoat />
+                </button>
+                <div className="mailboat" aria-hidden="true">
+                    <PaperBoat />
+                </div>
             </div>
             <div className="tip" aria-hidden="true">
                 {t('visit')}

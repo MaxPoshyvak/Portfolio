@@ -1,4 +1,4 @@
-/* GLSL. Comments must stay at the end of a line. */
+/* GLSL. Comments must stay at the end of a line. C: height of the canvas and how much of it is below the viewport. */
 export const SCREEN_VS = `#version 300 es
 in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}`;
 export const RIPPLE_FS = `#version 300 es
@@ -10,7 +10,7 @@ for(int i=0;i<8;i++){vec2 q=(v-d[i].xy)*vec2(1.,asp);h+=d[i].w*exp(-dot(q,q)/(d[
 o=vec4(clamp(h,-2.,2.),clamp(vel,-1.,1.),0,1);}`;
 export const SCENE_FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform vec2 R;uniform float w,t,tod,simOn,amb,tilt,simK,top2;uniform vec4 cam;uniform float foc;uniform vec2 M,sp;uniform sampler2D S,A,B,K;
+uniform vec2 R,C;uniform float w,t,tod,simOn,amb,tilt,simK,top2;uniform vec4 cam;uniform float foc;uniform vec2 M,sp;uniform sampler2D S,A,B,K;
 uniform vec4 ra,rb;uniform vec2 lod;uniform vec3 ia,ib,ga,gb; // rect cx,w,h,drop ; info kind,on,rise
 float hs(float n){return fract(sin(n*127.1)*43758.5453);}
 float hs2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -62,20 +62,20 @@ vec3 below(vec2 wp,vec3 nd,vec2 rip){
  float m=max(dot(Rr,L),0.);c+=vec3(.70,.88,.95)*(smoothstep(.9958,.9996,m)*.40+pow(m,120.)*.13+pow(m,14.)*.045);
  return max(c,0.);}
 void main(){
- vec2 p=v*R;vec3 c;float bw=0.;vec2 wp=vec2(0);vec3 nd=vec3(0);
+ vec2 p=vec2(v.x*R.x,v.y*C.x-C.y),s0=p/R;vec3 c;float bw=0.;vec2 wp=vec2(0);vec3 nd=vec3(0);
  if(tilt>.0005){ // pitch the camera: every pixel becomes a ray, the far bank and the river stay where they are
   vec2 q=(p-R*.5)/foc;vec3 dr=vec3(q.x,q.y*cam.y-cam.x,cam.y+q.y*cam.x);
   vec2 pb=R*.5+foc*vec2(dr.x,dr.y*cam.w+dr.z*cam.z)/max(dr.z*cam.w-dr.y*cam.z,.05);
   if(dr.y<0.){nd=normalize(dr);bw=smoothstep(.34,.64,-nd.y);wp=dr.xz*(foc/-dr.y);p=vec2(pb.x,min(pb.y,w-.01));}else p=vec2(pb.x,max(pb.y,w));}
  if(p.y>=w)c=scene(p,1.,0.);
- else if(bw>.999){vec2 su=vec2(v.x,1.-v.y);vec2 gr=vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su-vec2(0,sp.y))-simH(su+vec2(0,sp.y)));c=below(wp,nd,gr*simK*1.1);}
+ else if(bw>.999){vec2 su=vec2(s0.x,1.-s0.y);vec2 gr=vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su-vec2(0,sp.y))-simH(su+vec2(0,sp.y)));c=below(wp,nd,gr*simK*1.1);}
  else{
   float d=w-p.y,D=w,z=d/D;
   float pz=230./(d+14.);vec2 q=vec2((p.x-R.x*.5)*pz*.02,pz*3.2);
   float T=t*amb;
   float n1=ns(q*vec2(1.6,2.6)+vec2(T*.22,T*.55)),n2=ns(q*vec2(3.7,6.)-vec2(T*.35,-T*.8)),n3=ns(vec2(p.x*.010,d*.045)+vec2(T*.12,-T*.35));
   vec2 wv=vec2(n1-.5+(n2-.5)*.6,n3-.5+(n2-.5)*.5);
-  vec2 su=top2>.5?vec2(v.x,1.-v.y):vec2(p.x/R.x,z);
+  vec2 su=top2>.5?vec2(s0.x,1.-s0.y):vec2(p.x/R.x,z);
   vec2 gr=simOn>.5?vec2(simH(su+vec2(sp.x,0))-simH(su-vec2(sp.x,0)),simH(su+vec2(0,sp.y))-simH(su-vec2(0,sp.y)))*simK:vec2(0);
   vec2 of=wv*vec2(3.+d*.085,4.+d*.16)+gr*vec2(120.,150.)*(.25+z);
   vec2 m=vec2(p.x+of.x,w+max(d*.96+of.y,0.));
@@ -92,7 +92,7 @@ void main(){
  c+=(hs2(p+fract(t))-.5)*.014;
  o=vec4(c,1);}`;
 export const QUAD_VS = `#version 300 es
-in vec2 a;out vec2 q0;uniform vec2 R,B,ext;void main(){int i=gl_VertexID;vec2 c=vec2(i==1||i==2||i==4?1.:-1.,i==2||i==4||i==5?1.:-1.);q0=c*ext+a*0.;gl_Position=vec4((B+q0)/R*2.-1.,0,1);}`;
+in vec2 a;out vec2 q0;uniform vec2 R,B,ext,C;void main(){int i=gl_VertexID;vec2 c=vec2(i==1||i==2||i==4?1.:-1.,i==2||i==4||i==5?1.:-1.);q0=c*ext+a*0.;gl_Position=vec4((B+q0+vec2(0,C.y))/vec2(R.x,C.x)*2.-1.,0,1);}`;
 export const FLOAT_FS = `#version 300 es
 precision highp float;in vec2 q0;out vec4 o;
 uniform vec2 R,B,ext,sz,sp;uniform float D,t,alt,ang,glow,paper,fade,kind,seed,simOn,amb,night;uniform sampler2D S,L;uniform float hasL,lod,pk;

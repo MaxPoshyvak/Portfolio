@@ -580,6 +580,7 @@ export function makeFloat(X) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform2f(u.R, W, H);
+        gl.uniform2f(u.C, ...X.frameBox());
         gl.uniform1f(u.D, D);
         gl.uniform1f(u.t, t);
         gl.uniform1f(u.amb, calm ? 0 : 1);

@@ -5,6 +5,12 @@ import { makeFold } from './fold';
 import { makePost } from './envelopes';
 import { RIPPLE_FS, SCENE_FS, SCREEN_VS } from './shaders';
 
+/** The night sky and the morning water of the shader. */
+const SHORE = [
+    [3, 10, 14],
+    [87, 158, 178],
+];
+
 /**
  * The river: one WebGL picture behind the page, driven by the scroll position. React renders the texts and
  * the forms, this moves them. Everything it adds to the page is removed by `destroy`.
@@ -33,6 +39,17 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     const calmMQ = matchMedia('(prefers-reduced-motion:reduce)'),
         FONT = getComputedStyle(root).fontFamily,
         layers = [];
+    // A phone gets a lighter picture: fewer waves in the shader, smaller textures, rest while nothing moves.
+    const coarse = matchMedia('(pointer: coarse)').matches,
+        lite = coarse || innerWidth < 760,
+        // iOS 26 paints only what scrolls with the page under its bars, so nothing may be fixed there. The layers
+        // then lie in the page and a scroll-driven animation keeps them in view. Safari runs it off the main
+        // thread since 26.4, the version that also brought grid-lanes; before it the picture would shake.
+        flow =
+            CSS.supports('-webkit-touch-callout', 'none') &&
+            CSS.supports('animation-timeline', 'scroll()') &&
+            CSS.supports('display', 'grid-lanes');
+    root.classList.toggle('flow', flow);
     const layer = (name, behind) => {
         const c = document.createElement('canvas');
         c.className = name;
@@ -46,6 +63,8 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     /* ---------- state ---------- */
     let W = 1,
         H = 1,
+        above = 0,
+        below = 0, // how far the picture goes past the viewport, under the bars of the browser
         wl = 1,
         dpr = 1,
         quality = 1,
@@ -209,15 +228,23 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     function resize() {
         const nw = innerWidth,
             nh = innerHeight,
-            keep = G && nw === W && Math.abs(nh - H) < 130 && W < 760; // phone toolbars must not reset the water
+            keep = G && nw === W && Math.abs(nh - H) < 130 && (W < 760 || coarse); // phone toolbars must not reset the water
         if (keep) return;
         W = nw;
         H = nh;
         wl = Math.round(H * (W < 760 ? 0.47 : 0.62));
         root.style.setProperty('--wl', wl + 'px');
+        root.style.setProperty('--vh', H + 'px');
+        if (flow) {
+            above = 70;
+            below = Math.max(40, Math.max(screen.height, screen.width) * (W < H ? 1 : 0) - 50 - H);
+        }
+        for (const c of [cv, wc]) {
+            c.style.top = -above + 'px';
+            c.style.height = H + above + below + 'px';
+        }
         if (gl) {
             setRes();
-            cv.style.height = H + 'px';
             simTargets();
             drawName();
         }
@@ -228,7 +255,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     function setRes() {
         dpr = Math.min(devicePixelRatio || 1, 1.5) * quality;
         cv.width = Math.round(W * dpr);
-        cv.height = Math.round(H * dpr);
+        cv.height = Math.round((H + above + below) * dpr);
     }
     function measure() {
         for (const s of secs) {
@@ -586,6 +613,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         intro = 0,
         todS = 0,
         idle = 0,
+        shore = '',
         slow = 0,
         frames = 0,
         dayOn = null;
@@ -669,6 +697,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             CAM.p = mix(CAM.p0, Math.PI / 2, tilt);
             wv = tilt > 0.5 ? 0 : wl;
         }
+        if (lite) paintShore();
         // objects in the scene
         const vis = secs.filter((s) => s.obj && s.r > 0.002).slice(0, 2);
         vis.forEach((s) => {
@@ -748,6 +777,15 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             }
         }
     }
+    /** The page behind the picture gets its colour, so an edge the browser does not let us paint stays unseen. */
+    function paintShore() {
+        const q = Math.round(smooth(0.4, 0.86, todS) * 16) / 16,
+            c = `rgb(${SHORE[0].map((v, i) => Math.round(mix(v, SHORE[1][i], q)))})`;
+        if (c === shore) return;
+        shore = c;
+        for (const el of [document.documentElement, document.body]) el.style.backgroundColor = c;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
+    }
     let topWas = false;
     const D8 = new Float32Array(32);
     function render(t, vis) {
@@ -799,6 +837,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         bind(0, u.S, G.f.length ? G.f[G.i].t : T.none.t);
         bind(1, u.K, T.bank.t);
         gl.uniform2f(u.R, W, H);
+        gl.uniform2f(u.C, H + above + below, below);
         gl.uniform1f(u.w, H - wl);
         gl.uniform1f(u.t, t);
         gl.uniform1f(u.tod, todS);
@@ -846,6 +885,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         drop,
         gl,
         dpr: () => dpr,
+        frameBox: () => [H + above + below, below],
         splash,
         sparks,
         drip,
@@ -902,7 +942,8 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             FL.destroy();
             layers.forEach((c) => c.remove());
             if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
-            root.classList.remove('day', 'nogl', 'asking');
+            root.classList.remove('day', 'nogl', 'asking', 'flow');
+            for (const el of [document.documentElement, document.body]) el.style.backgroundColor = '';
         },
     };
 }

@@ -17,11 +17,16 @@
         opacity: 0.8;
     }
 }
+@keyframes river-pin {
+    to {
+        transform: translateY(100000px);
+    }
+}
 html:has(.river) {
-    background: #050d12;
+    background: #030a0e;
 }
 body:has(.river) {
-    background: #050d12;
+    background: #030a0e;
 }
 .river {
     & {
@@ -29,7 +34,9 @@ body:has(.river) {
         --ink: #f3f8f8;
         --soft: #c3d6da;
         --wl: 62vh;
-        --bg: #050d12;
+        --bg: #030a0e;
+        --safe-t: env(safe-area-inset-top, 0px);
+        --safe-b: env(safe-area-inset-bottom, 0px);
     }
     * {
         box-sizing: border-box;
@@ -105,7 +112,7 @@ body:has(.river) {
         position: fixed;
         z-index: 9;
         inset: 0 0 auto;
-        padding: 14px max(4vw, 18px);
+        padding: calc(14px + var(--safe-t)) max(4vw, 18px) 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -184,7 +191,7 @@ body:has(.river) {
         align-items: flex-end;
         gap: 22px 40px;
         top: auto;
-        bottom: clamp(28px, 6vh, 64px);
+        bottom: calc(clamp(28px, 6vh, 64px) + var(--safe-b));
     }
     .hero p {
         font-size: clamp(20px, 2.1vw, 30px);
@@ -658,7 +665,7 @@ body:has(.river) {
         position: fixed;
         z-index: 7;
         left: max(4vw, 18px);
-        bottom: clamp(18px, 5vh, 48px);
+        bottom: calc(clamp(18px, 5vh, 48px) + var(--safe-b));
         width: min(480px, calc(100vw - 36px));
         color: #10252c;
         --nh: min(520px, calc(100vh - 110px));
@@ -998,6 +1005,9 @@ body:has(.river) {
             --wl: 47vh;
             font-size: 16px;
         }
+        header {
+            position: absolute;
+        }
         header span {
             display: none;
         }
@@ -1032,7 +1042,7 @@ body:has(.river) {
         .sheet {
             right: 18px;
             top: auto;
-            bottom: 18px;
+            bottom: calc(18px + var(--safe-b));
             transform: rotate(0.6deg);
             padding: 18px 20px 20px;
             gap: 9px;
@@ -1069,6 +1079,49 @@ body:has(.river) {
             width: 50px;
             height: 36px;
             margin-top: -27px;
+        }
+    }
+
+    /* iOS 26 and later: layers scroll with the page and are moved back at the same moment, one pixel per pixel.
+       Safari then draws them under its bars, which it never does for fixed and sticky ones. */
+    .afloat {
+        display: contents;
+    }
+    &.flow {
+        overflow: clip;
+    }
+    &.flow section {
+        position: static;
+    }
+    &.flow .stage,
+    &.flow header,
+    &.flow .afloat,
+    &.flow canvas.water,
+    &.flow > .wave,
+    &.flow > .spray,
+    &.flow > .origami {
+        position: absolute;
+        inset: 0 0 auto;
+        animation: river-pin linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 100000px;
+    }
+    &.flow .stage,
+    &.flow > .spray {
+        height: var(--vh);
+    }
+    &.flow .afloat {
+        display: block;
+        z-index: 6;
+        height: 0;
+    }
+    &.flow .boat,
+    &.flow .mailboat {
+        position: absolute;
+    }
+    @media (max-width: 760px) {
+        &.flow header {
+            animation: none;
         }
     }
     @media (hover: none) {

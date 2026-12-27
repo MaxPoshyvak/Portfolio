@@ -9,7 +9,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { detectLocaleScript } from '@/i18n/config';
 import { siteUrl } from '@/lib/data';
 
-export const viewport: Viewport = { themeColor: '#050d12' };
+// The page goes under the bars of a phone. The colour is the night sky; the river repaints it as the day comes.
+export const viewport: Viewport = { themeColor: '#030a0e', viewportFit: 'cover' };
 
 export async function generateMetadata(): Promise<Metadata> {
     const [t, locale] = await Promise.all([getTranslations('meta'), getLocale()]);
