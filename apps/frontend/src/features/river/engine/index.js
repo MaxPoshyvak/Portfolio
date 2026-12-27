@@ -668,17 +668,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         dayOn = null;
     // ?test, for the preview only
     const off = {},
-        meter = location.search.includes('test')
-            ? makeMeter(
-                  root,
-                  off,
-                  () => [SK.a + H * 0.15, SK.a + H * 2.1],
-                  (q) => {
-                      quality = q;
-                      resized = true;
-                  },
-              )
-            : null;
+        meter = location.search.includes('test') ? makeMeter(root, off, () => [SK.a + H * 0.2, AB.a + H * 0.05]) : null;
     function frame(now) {
         raf = requestAnimationFrame(frame);
         const began = performance.now(),
@@ -702,6 +692,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         const dy = y - lastY;
         lastY = y;
         if (T.name || !gl) intro = calm ? 1 : Math.min(1, intro + Math.min(0.12, (now - prev) / 1000) / 1.7);
+        if (off.touch) mouse.x = mouse.y = -1e4;
         mouse.ty = mix(mouse.ty, mouse.tx, Math.min(1, 0.06 * k));
         // which section stands on the water
         let tod = 0;
@@ -770,7 +761,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             shownAt = now;
         } else if (shownAt && now - shownAt > 500 && !wave) {
             shownAt = 0;
-            onSection(shown);
+            if (!off.url) onSection(shown);
         }
         {
             const g = PO.hold(AL, c, now, tilt, J || calm)
