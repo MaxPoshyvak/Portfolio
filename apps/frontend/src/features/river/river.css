@@ -1220,16 +1220,33 @@ body:has(.river) {
        seen. It must have layers of its own (position), or the box counts as visible. */
     &.touch {
         background: none;
+        /* a colour that changes slowly repaints every text and icon on every frame */
+        transition: none;
     }
-    .ground {
+    .shore {
         display: none;
     }
-    &.touch .ground {
+    /* Safari holds the page by an element it picks. It picked these moving layers and threw the page to the top. */
+    &,
+    .shore,
+    .shore i {
+        overflow-anchor: none;
+    }
+    &.touch .shore {
         display: block;
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+    }
+    .shore i {
         position: absolute;
         inset: 0 0 auto;
         height: calc(var(--vh, 100vh) * 2);
-        pointer-events: none;
+        will-change: transform;
+    }
+    &.touch .skills .sky {
+        will-change: opacity;
     }
     &.touch .scene:not(.front)::before,
     &.touch .scene:not(.front)::after {

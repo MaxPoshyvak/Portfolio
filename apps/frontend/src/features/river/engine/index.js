@@ -60,12 +60,13 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         c.setAttribute('aria-hidden', 'true');
         if (behind) {
             // Safari paints a flat strip over a fixed element that touches the edge of the screen, unless the element
-            // itself is hidden. So the box is hidden and the picture in it is not, see .scene and .ground.
+            // itself is hidden. So the box is hidden and the picture in it is not, see .scene and .shore.
             const box = Object.assign(document.createElement('div'), { className: 'scene' }),
-                ground = Object.assign(document.createElement('div'), { className: 'ground' });
+                shore = Object.assign(document.createElement('div'), { className: 'shore' });
+            shore.innerHTML = '<i></i><i></i>';
             box.append(c);
-            root.prepend(ground, box);
-            layers.push(ground, box);
+            root.prepend(shore, box);
+            layers.push(shore, box);
         } else {
             const box = Object.assign(document.createElement('div'), { className: `scene front ${name}-box` });
             box.append(c);
@@ -670,7 +671,6 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         intro = 0,
         todS = 0,
         idle = 0,
-        shore = '',
         dayOn = null;
     function frame(now) {
         raf = requestAnimationFrame(frame);
@@ -782,7 +782,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             CAM.p = mix(CAM.p0, Math.PI / 2, tilt);
             wv = tilt > 0.5 ? 0 : wl;
         }
-        if (lite) paintShore(y);
+        if (lite) paintShore(y, dy, now);
         moveHeader(y, dy);
         // objects in the scene
         const vis = secs.filter((s) => s.obj && s.r > 0.002).slice(0, 2);
@@ -889,7 +889,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         resized = true;
     }
     const scene = $('.scene'),
-        ground = $('.ground'),
+        [air, bed] = $$('.shore i'),
         header = $('header'),
         at = (key, t) => {
             const q = t < 0.5 ? t * 2 : t < 0.8 ? 1 + smooth(0.5, 0.8, t) : 2 + (t - 0.8) * 5,
@@ -900,19 +900,27 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
      * Under the bars of a phone Safari shows only the page itself, never a fixed picture. So the page takes the
      * colour of the water, its part above the middle of the screen takes the colour of the sky, and the picture
      * melts into them at the edges. The border between the two is behind the picture: it may lag half a screen.
+     * Both colours are plain layers. The page itself is many screens long, and a new background repaints all of it,
+     * so it gets its colour only when the scroll rests.
      */
-    function paintShore(y) {
-        put(ground, 'transform', `translateY(${Math.round((y / H) * 4) * (H / 4) - H * 1.5}px)`);
+    let pageDeep = '',
+        restAt = 0;
+    function paintShore(y, dy, now) {
+        const edge = Math.round((y / H) * 4) * (H / 4);
+        put(air, 'transform', `translateY(${edge - H * 1.5}px)`);
+        put(bed, 'transform', `translateY(${edge + H * 0.5}px)`);
+        if (dy) restAt = now + 300;
         const t = Math.round(todS * 48) / 48,
             q = Math.round(tilt * 12) / 12,
             [sky, deep] = [SKY, DEEP].map(
                 (key) => `rgb(${at(key, t).map((v, i) => Math.round(mix(v, STRAIGHT_DOWN[i], q)))})`,
             );
-        if (sky + deep === shore) return;
-        shore = sky + deep;
-        ground.style.backgroundColor = sky;
-        scene.style.setProperty('--sky', sky);
-        scene.style.setProperty('--deep', deep);
+        put(air, 'background-color', sky);
+        put(bed, 'background-color', deep);
+        put(scene, '--sky', sky);
+        put(scene, '--deep', deep);
+        if (now < restAt || pageDeep === deep) return;
+        pageDeep = deep;
         for (const el of [document.documentElement, document.body]) el.style.backgroundColor = deep;
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sky);
     }

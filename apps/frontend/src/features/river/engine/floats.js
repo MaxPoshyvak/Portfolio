@@ -496,12 +496,14 @@ export function makeFloat(X) {
                 if (l.big) {
                     const vis = ready && l.st === 1 && (calm || l.tm > 0.6);
                     put(l.el, 'visibility', vis ? 'visible' : 'hidden');
-                    if (vis)
-                        put(
-                            l.el,
-                            'transform',
-                            `translate(${(l.x - l.w / 2).toFixed(1)}px,${(l.y - l.h * 1.08).toFixed(1)}px)`,
-                        );
+                    // the button is invisible: following every breath of the lantern would only repaint the screen
+                    const ex = l.x - l.w / 2,
+                        ey = l.y - l.h * 1.08;
+                    if (vis && !(Math.hypot(ex - l.ex, ey - l.ey) < 6)) {
+                        l.ex = ex;
+                        l.ey = ey;
+                        put(l.el, 'transform', `translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px)`);
+                    }
                 } else if (ready && !open && !l.hide) {
                     const q = Math.hypot(l.x - mouse.x, l.y - l.h * 0.5 - mouse.y);
                     if (q < nd) {
