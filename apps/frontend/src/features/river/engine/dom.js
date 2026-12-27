@@ -8,3 +8,6 @@ export function put(el, name, value) {
     was[name] = value;
     el.style.setProperty(name, value);
 }
+
+/** The styles of the element were cleared by hand. */
+export const forget = (el) => written.delete(el);

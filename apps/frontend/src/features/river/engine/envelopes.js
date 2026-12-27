@@ -1,16 +1,22 @@
+import { forget, put } from './dom';
 import { tintOf } from './gl';
+
+/** How long the page holds the envelopes while the camera turns, in screens. The same number is in river.css. */
+const RUN = 0.66;
 
 /**
  * All projects: envelopes scattered on the water, seen from above. On a wide screen they lie on the plane of the
- * river and this file moves each of them. On a phone they are a part of the page: the browser scrolls them, and here
- * is only what opens and what sinks.
+ * river and this file moves each of them. On a phone they are a part of the page. The page holds them in place while
+ * the camera looks down (position: sticky), then the browser scrolls them. Nothing here follows the scroll.
  */
 export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
     const field = $('.field'),
         stage = $('.all'),
         pokes = [];
     let flat = false, // a phone: envelopes lie in the page
-        openY = 0;
+        openY = 0,
+        fieldTop = 0,
+        fieldLeft = 0;
     let env = [];
     const heads = $$('.all h2');
     let W = 1,
@@ -167,8 +173,11 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
         if (flat !== W < 760) {
             flat = W < 760;
             set(null);
-            stage.classList.toggle('sunk', flat);
-            for (const el of [field, ...heads]) el.style.cssText = '';
+            stage.classList.remove('sunk');
+            for (const el of [field, ...heads]) {
+                el.style.cssText = '';
+                forget(el);
+            }
             for (const e of env) {
                 for (const p of ['transform', 'z-index', 'opacity', 'filter', 'mask-image', 'pointer-events'])
                     e.el.style.removeProperty(p);
@@ -183,6 +192,10 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
             S = Math.floor(Math.min((W - 36 - 14) / 2, 260));
             EH = S * 0.66;
             field.style.setProperty('--w', S + 'px');
+            fieldTop = field.offsetTop;
+            fieldLeft = field.offsetLeft;
+            // close to the camera plane the perspective breaks, and these are off the screen anyway
+            for (const e of env) e.el.classList.toggle('far', fieldTop + e.el.offsetTop > H * 1.25);
             return null;
         }
         const n = env.length,
@@ -212,12 +225,33 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
         });
         return 2.45 * H + over;
     }
-    function step(sec, c, t, dt, now, calm, wv, tilt, cam) {
+    function step(sec, c, t, dt, now, calm, wv, tilt, cam, y) {
         if (flat) {
-            // they come up after the last project is gone and sink before the camera looks up again
-            const up = c > sec.a + H * 0.04 && c < sec.a + sec.z - H * 0.44;
-            if (up === stage.classList.contains('sunk')) stage.classList.toggle('sunk', !up);
-            if (open && (!up || Math.abs(scrollY - openY) > H * 0.6)) set(null);
+            const end = c > sec.a + sec.z - H * 0.46,
+                th = 90 - cam.p * 57.29578,
+                turning = !end && th > 0.15 && c < sec.a + H * 2;
+            put(field, 'visibility', tilt > 0.03 ? 'visible' : 'hidden');
+            put(field, 'opacity', smooth(0.03, 0.16, tilt).toFixed(3));
+            for (const e of heads) put(e, 'opacity', end ? '0' : smooth(0.35, 0.85, tilt).toFixed(3));
+            // the same camera as the water: envelopes lie on the river and the view goes down to them
+            if (turning)
+                put(
+                    field,
+                    'transform-origin',
+                    `${W / 2 - fieldLeft}px ${Math.round(H / 2 - fieldTop + Math.max(0, y - sec.a - H * RUN))}px`,
+                );
+            put(
+                field,
+                'transform',
+                turning
+                    ? `perspective(${cam.f}px) translateZ(${cam.f}px) rotateX(${th.toFixed(2)}deg) translateZ(${-cam.f}px)`
+                    : 'translateZ(0)',
+            );
+            if (turning !== field.classList.contains('turning')) field.classList.toggle('turning', turning);
+            if (end !== stage.classList.contains('sunk')) stage.classList.toggle('sunk', end);
+            const live = !end && tilt > 0.6;
+            if (live !== stage.classList.contains('reach')) stage.classList.toggle('reach', live);
+            if (open && (!live || Math.abs(y - openY) > H * 0.6)) set(null);
             return;
         }
         const k = dt * 60,
@@ -339,7 +373,7 @@ export function makePost({ $, $$, on, clamp, mix, smooth, drop }) {
         },
         destroy() {
             near.disconnect();
-            stage.classList.remove('sunk');
+            stage.classList.remove('sunk', 'reach');
         },
     };
 }

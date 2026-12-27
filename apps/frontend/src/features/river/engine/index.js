@@ -6,11 +6,20 @@ import { makeFold } from './fold';
 import { makePost } from './envelopes';
 import { liteShader, RIPPLE_FS, SCENE_FS, SCREEN_VS } from './shaders';
 
-/** The night sky and the morning water of the shader. */
-const SHORE = [
+/** Colours of the shader at the top and at the bottom of the screen, by the time of day. */
+const SKY = [
     [3, 10, 14],
-    [87, 158, 178],
+    [5, 27, 38],
+    [77, 135, 156],
+    [133, 196, 219],
 ];
+const DEEP = [
+    [2, 9, 12],
+    [4, 27, 35],
+    [53, 110, 129],
+    [101, 169, 190],
+];
+const STRAIGHT_DOWN = [4, 20, 27];
 
 /**
  * The river: one WebGL picture behind the page, driven by the scroll position. React renders the texts and
@@ -42,30 +51,31 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         layers = [];
     // A phone gets a lighter picture: fewer waves in the shader, smaller textures, rest while nothing moves.
     const coarse = matchMedia('(pointer: coarse)').matches,
-        lite = coarse || innerWidth < 760,
-        // iOS 26 paints only what scrolls with the page under its bars, so nothing may be fixed there. The layers
-        // then lie in the page and a scroll-driven animation keeps them in view. Safari runs it off the main
-        // thread since 26.4, the version that also brought grid-lanes; before it the picture would shake.
-        flow =
-            CSS.supports('-webkit-touch-callout', 'none') &&
-            CSS.supports('animation-timeline', 'scroll()') &&
-            CSS.supports('display', 'grid-lanes');
-    root.classList.toggle('flow', flow);
+        lite = coarse || innerWidth < 760;
+    root.classList.toggle('touch', lite);
     const layer = (name, behind) => {
         const c = document.createElement('canvas');
         c.className = name;
         c.setAttribute('aria-hidden', 'true');
-        if (behind) root.prepend(c);
-        else root.append(c);
-        layers.push(c);
+        if (behind) {
+            // Safari paints a flat strip over a fixed element that touches the edge of the screen, unless the element
+            // itself is hidden. So the box is hidden and the picture in it is not, see .scene and .ground.
+            const box = Object.assign(document.createElement('div'), { className: 'scene' }),
+                ground = Object.assign(document.createElement('div'), { className: 'ground' });
+            box.append(c);
+            root.prepend(ground, box);
+            layers.push(ground, box);
+        } else {
+            root.append(c);
+            layers.push(c);
+        }
         return c;
     };
 
     /* ---------- state ---------- */
     let W = 1,
         H = 1,
-        above = 0,
-        below = 0, // how far the picture goes past the viewport, under the bars of the browser
+        below = 0, // how much higher the viewport gets when the browser folds its bars
         wl = 1,
         dpr = 1,
         quality = 1,
@@ -250,14 +260,13 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         wl = Math.round(H * (W < 760 ? 0.47 : 0.62));
         root.style.setProperty('--wl', wl + 'px');
         root.style.setProperty('--vh', H + 'px');
-        if (flow) {
-            above = 70;
-            below = Math.max(40, Math.max(screen.height, screen.width) * (W < H ? 1 : 0) - 50 - H);
+        if (coarse) {
+            const probe = root.appendChild(document.createElement('div'));
+            probe.style.cssText = 'position:absolute;width:0;height:100lvh;visibility:hidden';
+            below = Math.max(0, probe.offsetHeight - H);
+            probe.remove();
         }
-        for (const c of [cv, wc]) {
-            c.style.top = -above + 'px';
-            c.style.height = H + above + below + 'px';
-        }
+        for (const c of [cv, wc]) c.style.height = H + below + 'px';
         if (gl) {
             setRes();
             simTargets();
@@ -272,7 +281,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     function setRes() {
         dpr = Math.max(0.5, Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.5) * quality);
         cv.width = Math.round(W * dpr);
-        cv.height = Math.round((H + above + below) * dpr);
+        cv.height = Math.round((H + below) * dpr);
     }
     function measure() {
         for (const s of secs) {
@@ -364,7 +373,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         return o.id === 'top'
             ? 0
             : o.id === 'all'
-              ? o.a + H * (W < 760 ? 0.26 : 0.28)
+              ? o.a + H * (W < 760 ? 0.68 : 0.28)
               : o.id === 'skills'
                 ? o.a + H * 0.75
                 : o.a + Math.max(0, (o.z - H) / 2);
@@ -582,17 +591,14 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
     const drip = (x, y, y0) => bits.push({ x, y, y0, vx: 0, vy: 10, r: 1 + Math.random() * 1.6, col: '255,214,160' });
     function stepSpray(dt) {
         if (!bits.length) {
-            if (sc.width > 1) {
-                sc.width = 1;
-                sc.style.visibility = 'hidden';
-            }
+            put(sc, 'visibility', 'hidden');
             return;
         }
         if (sc.width !== W || sc.height !== H) {
             sc.width = W;
             sc.height = H;
-            sc.style.visibility = 'visible';
         }
+        put(sc, 'visibility', 'visible');
         sx.clearRect(0, 0, W, H);
         bits = bits.filter((b) => {
             if (b.life) {
@@ -662,6 +668,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         const t = (now - t0) / 1000,
             k = dt * 60;
         scrollV = mix(scrollV, (y - lastY) / Math.max(dt, 0.008), 0.2);
+        const dy = y - lastY;
         lastY = y;
         if (T.name || !gl) intro = calm ? 1 : Math.min(1, intro + Math.min(0.12, (now - prev) / 1000) / 1.7);
         mouse.ty = mix(mouse.ty, mouse.tx, Math.min(1, 0.06 * k));
@@ -670,7 +677,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         const c = y + H / 2;
         for (let i = 0; i < secs.length; i++) {
             const s = secs[i],
-                a = s.a + (i ? H * 0.02 : -H),
+                a = s.a + (i ? H * (s === AL && W < 760 ? 0.45 : 0.02) : -H),
                 z = s.a + s.z - (i < secs.length - 1 ? H * 0.02 : -H),
                 e = H * 0.34;
             let r = Math.min(smooth(a, a + e, c), 1 - smooth(z - e, z, c));
@@ -730,8 +737,8 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         {
             const g =
                 W < 760
-                    ? smooth(AL.a - H * 0.04, AL.a + H * 0.46, c) *
-                      (1 - smooth(AL.a + AL.z - H * 0.5, AL.a + AL.z + H * 0.08, c))
+                    ? smooth(AL.a + H * 0.44, AL.a + H * 1.08, c) *
+                      (1 - smooth(AL.a + AL.z - H * 0.42, AL.a + AL.z + H * 0.04, c))
                     : smooth(AL.a - H * 0.14, AL.a + H * 0.58, c) *
                       (1 - smooth(AL.a + AL.z - H * 0.66, AL.a + AL.z + H * 0.02, c));
             tilt = J ? g : mix(tilt, g, 1 - Math.pow(0.84, k));
@@ -743,7 +750,8 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             CAM.p = mix(CAM.p0, Math.PI / 2, tilt);
             wv = tilt > 0.5 ? 0 : wl;
         }
-        if (lite) paintShore();
+        if (lite) paintShore(y);
+        moveHeader(y, dy);
         // objects in the scene
         const vis = secs.filter((s) => s.obj && s.r > 0.002).slice(0, 2);
         vis.forEach((s) => {
@@ -804,7 +812,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             if (Math.abs(scrollV) > 300)
                 drop(Math.random() * W, 4 + Math.random() * 30, 0.02, clamp(scrollV / 9000, -0.16, 0.16));
         }
-        PO.step(AL, c, t, dt, now, calm, wv, tilt, CAM);
+        PO.step(AL, c, t, dt, now, calm, wv, tilt, CAM, y);
         stepSpray(dt);
         OR.step(now);
         if (FL.step(c, SK, AB, t, dt, mouse, calm, tilt)) stir(now);
@@ -824,6 +832,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
      * draw, so if two steps down did not help, the sharp picture comes back.
      */
     const pace = { sum: 0, n: 0, was: 0, vain: 0, limit: lite ? 21 : 27 };
+    let resized = false; // a canvas is empty after a change of size, so it changes right before it is painted
     function tune(gap) {
         if (gap > 200 || document.hidden) return; // a sleeping tab, not a slow device
         pace.sum += gap;
@@ -837,27 +846,60 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 pace.limit = mean * 1.3;
                 pace.vain = 0;
                 quality = 1;
-                setRes();
+                resized = true;
                 return;
             }
         }
         if (mean <= pace.limit || quality < 0.4) return;
         pace.was = mean;
         quality *= mean > 60 ? 0.55 : 0.8;
-        setRes();
+        resized = true;
     }
-    /** The page behind the picture gets its colour, so an edge the browser does not let us paint stays unseen. */
-    function paintShore() {
-        const q = Math.round(smooth(0.4, 0.86, todS) * 16) / 16,
-            c = `rgb(${SHORE[0].map((v, i) => Math.round(mix(v, SHORE[1][i], q)))})`;
-        if (c === shore) return;
-        shore = c;
-        for (const el of [document.documentElement, document.body]) el.style.backgroundColor = c;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
+    const scene = $('.scene'),
+        ground = $('.ground'),
+        header = $('header'),
+        at = (key, t) => {
+            const q = t < 0.5 ? t * 2 : t < 0.8 ? 1 + smooth(0.5, 0.8, t) : 2 + (t - 0.8) * 5,
+                i = Math.min(2, Math.floor(q));
+            return key[i].map((v, j) => mix(v, key[i + 1][j], q - i));
+        };
+    /**
+     * Under the bars of a phone Safari shows only the page itself, never a fixed picture. So the page takes the
+     * colour of the water, its part above the middle of the screen takes the colour of the sky, and the picture
+     * melts into them at the edges. The border between the two is behind the picture: it may lag half a screen.
+     */
+    function paintShore(y) {
+        ground.style.transform = `translateY(${Math.round(y - H * 1.5)}px)`;
+        const t = Math.round(todS * 48) / 48,
+            q = Math.round(tilt * 12) / 12,
+            [sky, deep] = [SKY, DEEP].map(
+                (key) => `rgb(${at(key, t).map((v, i) => Math.round(mix(v, STRAIGHT_DOWN[i], q)))})`,
+            );
+        if (sky + deep === shore) return;
+        shore = sky + deep;
+        ground.style.backgroundColor = sky;
+        scene.style.setProperty('--sky', sky);
+        scene.style.setProperty('--deep', deep);
+        for (const el of [document.documentElement, document.body]) el.style.backgroundColor = deep;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sky);
+    }
+    /** On a phone the menu leaves on the way down and comes back on the way up. */
+    let turn = 0,
+        away = false;
+    function moveHeader(y, dy) {
+        if (dy) turn = Math.sign(dy) === Math.sign(turn) ? turn + dy : dy;
+        const hide = W < 760 && y > 80 && (turn > 8 || (away && turn > -24));
+        if (hide !== away) header.classList.toggle('away', (away = hide));
+        const over = W < 760 && tilt > 0.5;
+        if (over !== root.classList.contains('over')) root.classList.toggle('over', over);
     }
     let topWas = false;
     const D8 = new Float32Array(32);
     function render(t, vis) {
+        if (resized) {
+            resized = false;
+            setRes();
+        }
         const D = H - wv;
         if (topWas !== wv < 1) {
             topWas = wv < 1;
@@ -906,7 +948,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         bind(0, u.S, G.f.length ? G.f[G.i].t : T.none.t);
         bind(1, u.K, T.bank.t);
         gl.uniform2f(u.R, W, H);
-        gl.uniform2f(u.C, H + above + below, below);
+        gl.uniform2f(u.C, H + below, below);
         gl.uniform1f(u.w, H - wl);
         gl.uniform1f(u.t, t);
         gl.uniform1f(u.tod, todS);
@@ -955,7 +997,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         gl,
         lite,
         dpr: () => dpr,
-        frameBox: () => [H + above + below, below],
+        frameBox: () => [H + below, below],
         splash,
         sparks,
         drip,
@@ -1022,8 +1064,9 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             FL.destroy();
             layers.forEach((c) => c.remove());
             if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
-            root.classList.remove('day', 'nogl', 'asking', 'flow');
+            root.classList.remove('day', 'nogl', 'asking', 'touch', 'over');
             for (const el of [document.documentElement, document.body]) el.style.backgroundColor = '';
+            header.classList.remove('away');
         },
     };
 }

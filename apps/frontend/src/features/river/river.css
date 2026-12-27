@@ -17,11 +17,6 @@
         opacity: 0.8;
     }
 }
-@keyframes river-pin {
-    to {
-        transform: translateY(100000px);
-    }
-}
 html:has(.river) {
     background: #030a0e;
 }
@@ -59,8 +54,15 @@ body:has(.river) {
         --ink: #08222c;
         --soft: #1d4350;
     }
-    canvas.water {
+    .scene {
         position: fixed;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+    canvas.water {
+        visibility: visible;
+        position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
@@ -1008,7 +1010,29 @@ body:has(.river) {
             font-size: 16px;
         }
         header {
-            position: absolute;
+            transition:
+                transform 0.3s cubic-bezier(0.3, 0, 0.2, 1),
+                opacity 0.2s;
+        }
+        header.away {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        header.away > * {
+            pointer-events: none !important;
+        }
+        /* Over the envelopes the menu needs a ground of its own. */
+        header > a,
+        nav {
+            border-radius: 2px;
+            transition:
+                background 0.25s,
+                box-shadow 0.25s;
+        }
+        &.over header > a,
+        &.over nav {
+            background: rgb(5 26 34/0.92);
+            box-shadow: 0 0 0 9px rgb(5 26 34/0.92);
         }
         header span {
             display: none;
@@ -1055,24 +1079,31 @@ body:has(.river) {
             bottom: 14vh;
         }
 
-        /* Envelopes are a plain part of the page: no script moves them while you scroll. */
+        /* Envelopes are a part of the page. It holds them while the camera looks down (the ::after gives the way for
+           that, 0.66 is RUN in envelopes.js), then they scroll like any text. */
         section[data-id='all'] {
             height: auto !important;
-            padding: calc(var(--vh, 100vh) * 0.34) 18px calc(var(--vh, 100vh) * 0.36);
+            margin-top: calc(var(--vh, 100vh) * -0.45);
         }
-        .stage.all,
-        &.flow .stage.all {
-            position: relative;
-            inset: auto;
-            height: auto;
+        section[data-id='all']::after {
+            content: '';
+            display: block;
+            height: calc(var(--vh, 100vh) * 0.66);
+        }
+        .stage.all {
+            position: sticky;
+            inset: 0 auto auto;
+            visibility: hidden;
+            padding: calc(84px + var(--safe-t)) 18px calc(var(--vh, 100vh) * 0.42);
+        }
+        .stage.all > * {
             visibility: visible;
-            animation: none;
         }
         .all h2 {
             position: static;
             transform: none;
             margin-bottom: 20px;
-            transition: opacity 0.35s;
+            transition: opacity 0.2s;
         }
         .all .lost {
             position: static;
@@ -1093,9 +1124,11 @@ body:has(.river) {
             transform: rotate(var(--rot));
             transition:
                 transform 0.32s cubic-bezier(0.3, 0, 0.2, 1),
-                opacity 0.4s,
-                scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1),
+                opacity 0.3s,
                 z-index 0s 0.32s;
+        }
+        .turning .far {
+            visibility: hidden;
         }
         .env:nth-child(even) {
             top: calc(var(--w) * 0.08);
@@ -1111,22 +1144,20 @@ body:has(.river) {
                 transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
                 z-index 0s;
         }
-        .stage:not(.sunk) .env {
-            pointer-events: auto;
-        }
-        .sunk h2,
-        .sunk .env {
-            opacity: 0;
-        }
-        .sunk .env {
-            scale: 0.84;
+        .stage .env {
             pointer-events: none;
         }
-        .stage .env {
-            transition-delay: 0s, calc(var(--i) * 45ms), calc(var(--i) * 45ms), 0.32s;
+        .reach .env {
+            pointer-events: auto;
         }
-        .stage .env.open {
-            transition-delay: 0s;
+        /* The water closes over them: they turn, go deeper and darker, one after another. */
+        .sunk .env {
+            --z: 1;
+            transform: rotate(calc(var(--rot) * 5)) scale(0.7);
+            opacity: 0;
+            transition:
+                transform 0.6s cubic-bezier(0.4, 0, 0.8, 0.6) calc(var(--i) * 40ms),
+                opacity 0.32s ease-in calc(0.24s + var(--i) * 40ms);
         }
         .shade {
             box-shadow: 0 calc(var(--w) * 0.02) calc(var(--w) * 0.05) rgb(1 10 16/0.6);
@@ -1174,47 +1205,53 @@ body:has(.river) {
         }
     }
 
-    /* iOS 26 and later: layers scroll with the page and are moved back at the same moment, one pixel per pixel.
-       Safari then draws them under its bars, which it never does for fixed and sticky ones. */
-    .afloat {
-        display: contents;
+    /* Safari covers the area under its bars with one flat colour when a fixed element with a visible box touches the
+       edge of the screen. On phones the boxes are hidden and only what is in them is seen. */
+    &.touch {
+        background: none;
     }
-    &.flow {
-        overflow: clip;
+    .ground {
+        display: none;
     }
-    &.flow section {
-        position: static;
-    }
-    &.flow .stage,
-    &.flow header,
-    &.flow .afloat,
-    &.flow canvas.water,
-    &.flow > .wave,
-    &.flow > .spray,
-    &.flow > .origami {
+    &.touch .ground {
+        display: block;
         position: absolute;
         inset: 0 0 auto;
-        animation: river-pin linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0px 100000px;
+        height: calc(var(--vh, 100vh) * 2);
+        pointer-events: none;
     }
-    &.flow .stage,
-    &.flow > .spray {
-        height: var(--vh);
-    }
-    &.flow .afloat {
-        display: block;
-        z-index: 6;
-        height: 0;
-    }
-    &.flow .boat,
-    &.flow .mailboat {
+    &.touch .scene::before,
+    &.touch .scene::after {
+        content: '';
         position: absolute;
+        left: 0;
+        right: 0;
+        height: 72px;
+        visibility: visible;
     }
-    @media (max-width: 760px) {
-        &.flow header {
-            animation: none;
-        }
+    &.touch .scene::before {
+        top: 0;
+        background: var(--sky);
+        -webkit-mask-image: linear-gradient(#000, transparent);
+        mask-image: linear-gradient(#000, transparent);
+    }
+    &.touch .scene::after {
+        bottom: 0;
+        background: var(--deep);
+        -webkit-mask-image: linear-gradient(transparent, #000);
+        mask-image: linear-gradient(transparent, #000);
+    }
+    &.touch .stage,
+    &.touch header {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    &.touch .stage.on > *,
+    &.touch header > * {
+        visibility: visible;
+    }
+    &.touch header > * {
+        pointer-events: auto;
     }
     @media (hover: none) {
         .tip {
