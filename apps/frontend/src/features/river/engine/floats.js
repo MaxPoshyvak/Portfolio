@@ -632,7 +632,11 @@ export function makeFloat(X) {
             gl.uniform1f(u.paper, o.pp ?? 1);
             gl.uniform1f(u.pk, o.pk || 0);
             gl.uniform1f(u.seed, o.seed || 0);
-            gl.uniform2f(u.ext, kind ? w * 0.7 : w * (X.lite ? 1.8 : 2.3), kind ? w * 1.25 : h * 2.5 + Math.max(0, alt) * 1.9);
+            gl.uniform2f(
+                u.ext,
+                kind ? w * 0.7 : w * (X.lite ? 1.8 : 2.3),
+                kind ? w * 1.25 : h * 2.5 + Math.max(0, alt) * 1.9,
+            );
             gl.drawArrays(gl.TRIANGLES, 0, 6);
         };
         if (act) for (const l of L) if (l.fa > 0.004) one(l, l.w * l.sc, l.h * l.sc, l.alt, l.fa, 0, l.tx);

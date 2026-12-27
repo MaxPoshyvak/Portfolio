@@ -1054,8 +1054,98 @@ body:has(.river) {
             top: auto;
             bottom: 14vh;
         }
+
+        /* Envelopes are a plain part of the page: no script moves them while you scroll. */
+        section[data-id='all'] {
+            height: auto !important;
+            padding: calc(var(--vh, 100vh) * 0.34) 18px calc(var(--vh, 100vh) * 0.36);
+        }
+        .stage.all,
+        &.flow .stage.all {
+            position: relative;
+            inset: auto;
+            height: auto;
+            visibility: visible;
+            animation: none;
+        }
         .all h2 {
-            top: 82px;
+            position: static;
+            transform: none;
+            margin-bottom: 20px;
+            transition: opacity 0.35s;
+        }
+        .all .lost {
+            position: static;
+        }
+        .field {
+            position: relative;
+            inset: auto;
+            display: grid;
+            grid-template-columns: repeat(2, var(--w));
+            justify-content: space-between;
+            row-gap: calc(var(--w) * 0.17);
+            padding-bottom: calc(var(--w) * 0.08);
+        }
+        .env {
+            position: relative;
+            left: 0;
+            top: 0;
+            transform: rotate(var(--rot));
+            transition:
+                transform 0.32s cubic-bezier(0.3, 0, 0.2, 1),
+                opacity 0.4s,
+                scale 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1),
+                z-index 0s 0.32s;
+        }
+        .env:nth-child(even) {
+            top: calc(var(--w) * 0.08);
+        }
+        .env:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            justify-self: center;
+        }
+        .env.open {
+            z-index: 60;
+            transform: translate(var(--tx), var(--ty)) scale(var(--os));
+            transition:
+                transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1),
+                z-index 0s;
+        }
+        .stage:not(.sunk) .env {
+            pointer-events: auto;
+        }
+        .sunk h2,
+        .sunk .env {
+            opacity: 0;
+        }
+        .sunk .env {
+            scale: 0.84;
+            pointer-events: none;
+        }
+        .stage .env {
+            transition-delay: 0s, calc(var(--i) * 45ms), calc(var(--i) * 45ms), 0.32s;
+        }
+        .stage .env.open {
+            transition-delay: 0s;
+        }
+        .shade {
+            box-shadow: 0 calc(var(--w) * 0.02) calc(var(--w) * 0.05) rgb(1 10 16/0.6);
+        }
+        .flap {
+            filter: none;
+        }
+        .out {
+            stroke: rgb(20 20 10/0.28);
+            stroke-width: 1.6;
+        }
+        .env:not(.open) .flap {
+            transform: none;
+        }
+        .env:not(.open) .dusk {
+            opacity: 1;
+        }
+        .env.open .dusk {
+            opacity: 0;
         }
         .skills .sky {
             top: 84px;

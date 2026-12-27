@@ -260,7 +260,9 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             simTargets();
             drawName();
         }
-        if (PO) AL.el.style.height = PO.layout(W, H) + 'px';
+        // on a phone the envelopes give the section its height, see river.css
+        const tall = PO.layout(W, H);
+        if (tall) AL.el.style.height = tall + 'px';
         measure();
         if (FL) FL.layout(W, H, wl);
     }
@@ -359,7 +361,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         return o.id === 'top'
             ? 0
             : o.id === 'all'
-              ? o.a + H * 0.28
+              ? o.a + H * (W < 760 ? 0.26 : 0.28)
               : o.id === 'skills'
                 ? o.a + H * 0.75
                 : o.a + Math.max(0, (o.z - H) / 2);
@@ -672,7 +674,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 s.st.classList.toggle('on', stand > 0);
                 s.st.classList.toggle('live', stand > 1);
             }
-            put(s.st, 'opacity', smooth(0.25, 0.9, r).toFixed(3));
+            put(s.st, 'opacity', s === AL && W < 760 ? '1' : smooth(0.25, 0.9, r).toFixed(3));
             put(s.st, '--r', r > 0.01 ? r.toFixed(3) : '0');
             if (Math.abs(s.d) > 0.001) stir(now);
             if (lite && Math.abs(c - s.a - s.z / 2) < s.z / 2 + H * 1.5) loadCover(s);
@@ -718,8 +720,11 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         }
         {
             const g =
-                smooth(AL.a - H * 0.14, AL.a + H * 0.58, c) *
-                (1 - smooth(AL.a + AL.z - H * 0.66, AL.a + AL.z + H * 0.02, c));
+                W < 760
+                    ? smooth(AL.a - H * 0.04, AL.a + H * 0.46, c) *
+                      (1 - smooth(AL.a + AL.z - H * 0.5, AL.a + AL.z + H * 0.08, c))
+                    : smooth(AL.a - H * 0.14, AL.a + H * 0.58, c) *
+                      (1 - smooth(AL.a + AL.z - H * 0.66, AL.a + AL.z + H * 0.02, c));
             tilt = J ? g : mix(tilt, g, 1 - Math.pow(0.84, k));
             if (tilt < 0.0006 && !g) tilt = 0;
             if (tilt > 0.9994) tilt = 1;
@@ -1004,6 +1009,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             ac.abort();
             cancelAnimationFrame(raf);
             sizes.disconnect();
+            PO.destroy();
             FL.destroy();
             layers.forEach((c) => c.remove());
             if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
