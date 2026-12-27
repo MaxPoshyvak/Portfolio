@@ -1,5 +1,4 @@
 import { drawBank } from './bank';
-import { makeMeter } from './meter';
 import { makeSpray } from './spray';
 import { put } from './dom';
 import { makeFloat } from './floats';
@@ -307,9 +306,12 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         'pointermove',
         (e) => {
             stir();
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            mouse.tx = (e.clientX / W) * 2 - 1;
+            // a finger does not hover: lanterns must not run away from the place of the last touch
+            if (e.pointerType !== 'touch') {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.tx = (e.clientX / W) * 2 - 1;
+            }
             const s = Math.hypot(e.clientX - lx, e.clientY - ly);
             if (e.clientY > wv - 6 && s > 3) {
                 drop(e.clientX, Math.max(e.clientY - wv, 2), 0.01, clamp(s / 90, 0.03, 0.2) * (calm ? 0.5 : 1));
@@ -328,8 +330,12 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         'pointerdown',
         (e) => {
             stir();
-            lx = mouse.x = e.clientX;
-            ly = mouse.y = e.clientY;
+            lx = e.clientX;
+            ly = e.clientY;
+            if (e.pointerType !== 'touch') {
+                mouse.x = lx;
+                mouse.y = ly;
+            }
             if (e.clientY > wv - 6 && !e.target.closest('form,.env.open')) {
                 drop(e.clientX, Math.max(e.clientY - wv, 3), 0.022, -0.85);
                 PO.poke(e.clientX, e.clientY, 1.5);
@@ -666,13 +672,9 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         idle = 0,
         shore = '',
         dayOn = null;
-    // ?test, for the preview only
-    const off = {},
-        meter = location.search.includes('test') ? makeMeter(root, off, () => [SK.a + H * 0.2, AB.a + H * 0.05]) : null;
     function frame(now) {
         raf = requestAnimationFrame(frame);
-        const began = performance.now(),
-            y = scrollY;
+        const y = scrollY;
         if (y !== lastY || bits.length || wave || (sail && sail.x < W + 160)) stir(now);
         // water that only breathes does not need every frame of a phone: half of them saves the battery
         const rest = lite && now > busyTill;
@@ -692,7 +694,6 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
         const dy = y - lastY;
         lastY = y;
         if (T.name || !gl) intro = calm ? 1 : Math.min(1, intro + Math.min(0.12, (now - prev) / 1000) / 1.7);
-        if (off.touch) mouse.x = mouse.y = -1e4;
         mouse.ty = mix(mouse.ty, mouse.tx, Math.min(1, 0.06 * k));
         // which section stands on the water
         let tod = 0;
@@ -761,7 +762,8 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             shownAt = now;
         } else if (shownAt && now - shownAt > 500 && !wave) {
             shownAt = 0;
-            if (!off.url) onSection(shown);
+            // Safari on iPhones drops most frames for a few seconds after the address changes during a scroll
+            if (!coarse) onSection(shown);
         }
         {
             const g = PO.hold(AL, c, now, tilt, J || calm)
@@ -780,7 +782,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             CAM.p = mix(CAM.p0, Math.PI / 2, tilt);
             wv = tilt > 0.5 ? 0 : wl;
         }
-        if (lite && !off.colour) paintShore(y);
+        if (lite) paintShore(y);
         moveHeader(y, dy);
         // objects in the scene
         const vis = secs.filter((s) => s.obj && s.r > 0.002).slice(0, 2);
@@ -843,23 +845,16 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
                 drop(Math.random() * W, 4 + Math.random() * 30, 0.02, clamp(scrollV / 9000, -0.16, 0.16));
         }
         PO.step(AL, c, t, dt, now, calm, wv, tilt, CAM, y);
-        if (off.sparks) bits.length = 0;
         stepSpray(dt);
         OR.step(now);
         if (FL.step(c, SK, AB, t, dt, mouse, calm, tilt)) stir(now);
-        const drawing = performance.now();
         if (gl) {
             render(t, vis);
-            if (!off.lanterns)
-                FL.render(t, todS, G.f.length ? { t: G.f[G.i].t, nx: G.nx, ny: G.ny } : null, T.none.t, calm);
+            FL.render(t, todS, G.f.length ? { t: G.f[G.i].t, nx: G.nx, ny: G.ny } : null, T.none.t, calm);
             if (dots) dots.draw(W, H, [H + below, below], dpr);
         }
         stepWave(now);
-        if (meter) {
-            const done = performance.now();
-            meter(now, drawing - began, done - drawing);
-        }
-        if (gl && !rest && !meter) tune(now - prev, cur === SK ? 1 : 0);
+        if (gl && !rest) tune(now - prev);
     }
     /** Keeps every frame drawn for a while: something moves. */
     function stir(now = performance.now()) {
@@ -871,18 +866,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
      */
     const pace = { sum: 0, n: 0, was: 0, vain: 0, limit: lite ? 21 : 27 };
     let resized = false; // a canvas is empty after a change of size, so it changes right before it is painted
-    // lanterns cost more than the rest of the river, so they have a quality of their own
-    const best = [1, lite ? 0.8 : 1];
-    let heavy = 0;
-    function tune(gap, lanterns) {
-        if (lanterns !== heavy) {
-            best[heavy] = quality;
-            heavy = lanterns;
-            resized ||= best[heavy] !== quality;
-            quality = best[heavy];
-            pace.sum = pace.n = pace.was = pace.vain = 0;
-            return;
-        }
+    function tune(gap) {
         if (gap > 200 || document.hidden) return; // a sleeping tab, not a slow device
         pace.sum += gap;
         if (++pace.n < 30 && (pace.sum < 400 || pace.n < 6)) return;
@@ -959,7 +943,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             }
             drops.length = 0;
         }
-        if (G.float && G.f.length && !off.sim) {
+        if (G.float && G.f.length) {
             const u = G.sim.u;
             gl.useProgram(G.sim.p);
             gl.viewport(0, 0, G.nx, G.ny);
@@ -1023,7 +1007,7 @@ export function createRiver(root, { start, skills, text, onNote, onSection }) {
             const c = (o && o.pane && o.tint) || [0, 0, 0];
             gl.uniform3f(u[g], ...c);
         });
-        if (!off.water) gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
     /* ---------- start ---------- */

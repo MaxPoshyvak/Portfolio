@@ -58,6 +58,7 @@ export function makeFloat(X) {
             vx: 0,
             vy: 0,
             gl: 0,
+            go: 0,
             st: 0,
             dep: 1.6,
             vd: 0,
@@ -331,7 +332,9 @@ export function makeFloat(X) {
             lift = clamp((E - 1.75) / 1.4),
             // lanterns do not turn with the camera, so they show only when it looks at the horizon
             level = 1 - smooth(0.0005, 0.02, tilt),
-            under = smooth(0.03, 0.34, E);
+            under = smooth(0.03, 0.34, E),
+            // who scrolls on while the lanterns come up sees the same thing, only faster
+            haste = 1 + 2.4 * smooth(0, 0.12, lift);
         const was = act;
         act = E > 0.02 && lift < 1;
         if (act && !was)
@@ -340,11 +343,12 @@ export function makeFloat(X) {
                 l.dep = lift > 0 ? 0 : 1.6;
                 l.gl = lift > 0 ? 1 : 0;
                 l.tm = 9 * l.st;
+                l.go = l.st;
                 l.hit = 2;
                 l.vd = 0;
             });
         if (E < 0.4 || level < 1) igT = 0;
-        else igT += dt;
+        else igT += dt * haste;
         if ((E < 0.4 || lift > 0.02) && dlg) closePaper();
         put(sky, 'opacity', (1 - smooth(0.02, 0.12, lift)).toFixed(3));
         const ready = E > 0.4 && lift < 0.03;
@@ -369,14 +373,15 @@ export function makeFloat(X) {
                 l.ox += l.vx * k;
                 l.oy += l.vy * k;
                 // surfacing: dep is the depth in lantern heights, below 0 it jumps out of the water
-                l.tm += dt;
-                if (l.st !== 1 && (calm ? E > 0.3 : lift > 0 || igT > l.del)) {
+                const ds = Math.min(0.05, dt * haste);
+                l.tm += ds;
+                if (l.st !== 1 && (calm ? E > 0.3 : igT > l.del && lift < 0.5)) {
                     l.st = 1;
                     l.tm = 0;
                     l.hit = 0;
                     l.vd = -1.5;
                     l.dep = Math.min(l.dep, 1.24);
-                    if (calm || lift > 0) {
+                    if (calm) {
                         l.dep = l.vd = 0;
                         l.hit = 2;
                     }
@@ -387,8 +392,8 @@ export function makeFloat(X) {
                     l.vd = calm ? 9 : -0.6;
                 }
                 if (l.st === 1) {
-                    l.vd += (-l.dep * (l.dep > 0 ? 44 : 62) - l.vd * (l.dep > 0 ? 2.6 : 4.4)) * dt;
-                    l.dep += l.vd * dt;
+                    l.vd += (-l.dep * (l.dep > 0 ? 44 : 62) - l.vd * (l.dep > 0 ? 2.6 : 4.4)) * ds;
+                    l.dep += l.vd * ds;
                     if (!l.hit && l.dep < 0.55) {
                         l.hit = 1;
                         l.gl = l.big ? 1.75 : 1.5;
@@ -435,8 +440,10 @@ export function makeFloat(X) {
                     if (l.pk < 0.004) l.pk = 0;
                 }
                 l.pp = mix(l.pp, open === l ? 0 : 1, 1 - Math.pow(0.86, k));
+                // nobody flies before it is out of the water
+                l.go = l.st !== 1 ? 0 : calm ? 1 : Math.min(1, l.go + (l.tm > 0.85 ? ds / 1.1 : 0));
                 // flight: slowly off the water, then up on the wind until it leaves the frame
-                const fly = calm ? 0 : clamp((lift - (l.big ? l.i * 0.035 : l.rd * 0.2)) / 0.76),
+                const fly = calm ? 0 : clamp((lift - (l.big ? l.i * 0.035 : l.rd * 0.2)) / 0.76) * smooth(0, 1, l.go),
                     up = fly * fly * (1.7 - 0.7 * fly),
                     sway = Math.min(1, fly * 4),
                     bob = calm ? 0 : Math.sin(t * 1.05 + l.ph) * l.h * 0.012;
@@ -462,7 +469,11 @@ export function makeFloat(X) {
                     Math.cos(fly * 5 + l.ph) * 0.07 * sway;
                 l.fa = calm
                     ? (l.dep < 0.5 ? smooth(0.12, 0.4, E) : 0) * (1 - smooth(0, 0.2, lift))
-                    : under * level * (l.hide ? smooth(0.05, 0.3, fly) : 1);
+                    : under *
+                      level *
+                      (l.hide ? smooth(0.05, 0.3, fly) : 1) *
+                      // the ones that did not make it before the next section just go out
+                      (1 - smooth(0.6, 0.95, lift) * (1 - l.go));
                 if (!calm) {
                     const Y = l.y - l.alt;
                     if (!l.air && fly > 0 && l.alt > l.h * 0.12) {
